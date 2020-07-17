@@ -1,0 +1,185 @@
+/*basic layout elements*/
+body {
+	background: #333;
+}
+
+header {
+
+}
+
+#content-container{
+	background: #fff;
+}
+
+#plot{
+	/*float:left;*/
+}
+
+#output{
+	font-size: 0.8em; 
+}
+
+/*Styles for data set list / landing page*/
+/*
+.dataset-list {
+	font-size: 1.5em;
+}
+
+.dataset-list li{
+	padding: 5px; 
+	margin-bottom: 10px; 
+}
+
+.dataset-list li a{
+	display: block; 
+	width: 100%;
+	padding: 5px; 
+	  
+}
+
+.dataset-list li a:hover{
+	color: #FFE155; 
+	background-color: #8F9FA6;
+}*/
+
+
+/*UI Elements for Spectrum explorer*/
+.slider-container{
+	float:left;
+	width: 450px; 
+	margin-bottom:20px;
+	margin-right: 20px; 	
+}
+
+.slider-label{
+	/*float:left;*/
+	font-size: 0.8em; 
+	margin-left: 10px; 
+	margin-top: 5px; 
+}
+
+.slider-row{
+	clear:left; 	 
+}
+
+#sliders {
+	clear:right; 
+	padding-top: 20px;
+	padding-bottom:30px;
+	border-top: solid #222 1px;  	
+}
+
+.slider-container .ui-slider,.slider-container .ui-rangeslider { /*overwrite the reduced width of the jquery mobile sliders*/ 
+	width: 49%; 
+	margin-right: 5px;
+	margin-left:  5px;
+}
+.slider-container .ui-slider{
+    float:left;
+}
+.slider-container .ui-rangeslider{
+    margin-left: 50%;
+}
+
+.slider-container .ui-rangeslider .ui-rangeslider-sliders, .slider-container .ui-slider-track{
+    /*margin-left: 50%;*/
+    margin-right: 0px;
+    margin-left: 15px;
+}
+/*Output / display elements*/
+.parameterDisplayContainer {
+	width:350px;
+	float:right;
+	padding-top: 0px;
+	font-size: 13px;  
+}
+
+.parameterDisplay {
+	border:0; 
+	color:#4b88b6;
+	font-weight:bold;
+	text-shadow: none; 
+}
+	
+tr.trSep td{
+	padding-top: 10px;
+	border-top: #333 solid 1px; 
+	/*background-color: #333;*/  
+}
+
+/*Scatter / Bubble Plot  Elements for DIA explorer*/
+#right-pane{
+    float:right;
+}
+#data-plot-container{
+	float:right;
+}
+
+.layout-row{
+	clear:both;
+}
+
+
+.plot-row{
+	clear:left; 	 
+}
+
+.plot-sub-container{
+	float:left;
+	width:200px;
+	margin-bottom:20px;
+	margin-right: 20px; 	
+}
+
+#spectrum-plot-container{
+	/*width: 100%;*/
+    /*width:650px;
+    float:left;*/
+}
+
+.spectrum-plot-row{
+	/*clear:left;*/
+}
+
+.spectrum-plot-sub-container{
+	/*float:left;
+	width:500px; 
+	margin-bottom:20px;
+	margin-right: 20px;*/
+}
+
+.viewport {
+    stroke: grey;
+    fill: black;
+    fill-opacity: 0.2;
+}
+
+.spectrum-plot-overlay {
+    stroke-width: 0px;
+    fill-opacity: 0;
+}
+
+.spectrum-plot-data-line{
+    fill: none;
+    stroke-width: 2px;
+}
+
+.spectrum-plot-0 .spectrum-plot-data-line{
+        stroke: #4b88b6;
+}
+
+.spectrum-plot-1 .spectrum-plot-data-line{
+        stroke: #990033;
+}
+
+
+.axis path,
+.axis line {
+  fill: none;
+  stroke: #000;
+  shape-rendering: crispEdges;
+}
+
+.dot {
+  stroke: #000;
+}
