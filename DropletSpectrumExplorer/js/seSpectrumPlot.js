@@ -150,11 +150,15 @@ seSpectrumPlot.prototype= {
         this.line.attr('d', newLine(_this.data));
     },
 
-    setData: function(data){
-        //console.log("zeile 147");
+    setData: function(data, xRange=undefined){
         this.data = data;
 
-        var xExt = d3.extent(this.data, function(d) { return d[0]; });
+        if (xRange === undefined){
+            var xExt = d3.extent(this.data, function(d) { return d[0]; });
+        }else{
+            var xExt = d3.extent(xRange);
+        }
+        
         var yExt = d3.extent(this.data, function(d) { return d[1]; });
 
         if (this.freshPlot == true){
@@ -173,13 +177,15 @@ seSpectrumPlot.prototype= {
         var zoom = d3.behavior.zoom()
         .x(x)
         .on('zoom', function() {
+            /* 
+            // Restrict zooming to actual data range: (is buggy and therefore disabled currently)
             if (x.domain()[0] < _this.xmin) {
                 var xP = zoom.translate()[0] - x(_this.xmin) + x.range()[0];
                 zoom.translate([xP, 0]);
             } else if (x.domain()[1] > _this.xmax) {
                 var xP = zoom.translate()[0] - x(_this.xmax) + x.range()[1];
                 zoom.translate([xP, 0]);
-            }
+            }*/
             //updateViewportFromChart();
             _this.draw();
         });

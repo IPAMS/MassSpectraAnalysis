@@ -40,7 +40,6 @@ $(document).ready( function(){
 
     //construct filenames from the input
     var jsonInputFile = "data/"+path+"/"+set+".json"; // the file with the JSON input metadata
-    //var imageBasePath = "data/"+path+"/"; //the base path of the plot image files
 
     //read JSON input data from server
     var data = new seDataModel(); //the data structure with all input data in it
@@ -60,7 +59,7 @@ $(document).ready( function(){
     //prepare spectrum plot configuration:
     var spectrumPlots = new Array();
     var plotContainer = "#spectrum-plot-container";
-    var sPlot = new seSpectrumPlot(plotContainer,"testSpectralPlot",0);
+    var sPlot = new seSpectrumPlot(plotContainer, "testSpectralPlot", 0);
     spectrumPlots.push(sPlot);
 
 
@@ -209,7 +208,7 @@ $(document).ready( function(){
 
 // ------------------ general methods / utility methods --------------------------------------------------------------------------------
 
-function readSpectrumAndSetSpectrumPlot(spectrumPath,spectrumFileBasename,spectrumPlot){
+function readSpectrumAndSetSpectrumPlot(spectrumPath,spectrumFileBasename,spectrumPlot,xRange=undefined){
 
     //TODO: move on here
     var dataset = [];
@@ -232,11 +231,8 @@ function readSpectrumAndSetSpectrumPlot(spectrumPath,spectrumFileBasename,spectr
         {
           dataset.push([datasetRaw[i][0],datasetRaw[i][1]]);
         }
-
-
-        spectrumPlot.setData(dataset);
+        spectrumPlot.setData(dataset, xRange);
     });
-    return(dataset);
 }
 
 
@@ -369,7 +365,7 @@ function animStopFctGenerator(element) {
 }
 
 /**
- * Sets the plot (image) and the plot metadata displays
+ * Sets the spectrum plot and the plot metadata displays
  *
  * @param {Integer}: oldIndex the index of the old data point (the data point which is exchanged)
  * @param {Integer}: newIndex the index of the new data point (the data point with used for the exchange)
@@ -379,10 +375,6 @@ function animStopFctGenerator(element) {
  */
 function setPlots(oldIndex,newIndex,data,spectrumDataBasePath,spectrumPlots) {
 
-
-    /*d3.csv("data/Testdaten/150622001/UVVISNIR/001.txt", function(data) {
-        dataset = data.map(function(d) { return [ +d["x-coordinate"], +d["y-coordinate"] ]; });
-    });*/
 
     //for all parameters do:
     //  udpate element with the parameter as name
@@ -394,12 +386,15 @@ function setPlots(oldIndex,newIndex,data,spectrumDataBasePath,spectrumPlots) {
             var newName = data.getValue(newIndex,i);
 
             //read spectral data and create spectrum plots
-            readSpectrumAndSetSpectrumPlot(spectrumDataBasePath,newName,spectrumPlots[0]);
+            let xRange = undefined;
+            if (data.spectrumConfiguration !== undefined){
+                xRange = data.spectrumConfiguration.x_range
+            }
+            readSpectrumAndSetSpectrumPlot(spectrumDataBasePath,newName,spectrumPlots[0],xRange);   
         }
 
         var actualDisplay = $("#display_"+data.parNames[i]); //the actual parameter display element
         var newParamValue = data.getValue(newIndex,i); // the new value of the paramer
-        //console.log(i+" "+newParamValue);
 
         //format the new parameter value if it is a number:
         if (typeof(newParamValue)=='number'){

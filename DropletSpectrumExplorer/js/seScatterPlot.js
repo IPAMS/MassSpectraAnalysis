@@ -67,7 +67,6 @@ function seScatterPlot(dataModel,plotContainer,plotName,plotIndex,pIndexX,pIndex
         //.style("height","400px")
         //.style("width","400px");
     
-    console.log(this.width); //remove me
     this.svg = plotSubContainer.append("svg")
         .attr("width", width + margin.left + margin.right)
         .attr("height", height + margin.top + margin.bottom)

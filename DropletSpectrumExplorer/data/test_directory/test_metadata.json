@@ -40,6 +40,9 @@
       "name": "total intensities"
     }
   ],
+  "spectrum_configuration": {
+    "x_range": [0, 3000]
+  },
   "data": [
     [
       "2020_05_26_Troepfchen-RFonlyCAD=0CEramp(0-180)1",

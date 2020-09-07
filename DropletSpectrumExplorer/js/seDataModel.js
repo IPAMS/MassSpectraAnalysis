@@ -27,6 +27,7 @@ seDataModel.prototype= {
     distances: null,     // the distances of the datapoints to the actual parameter space point (the "cursor" in the parameter space)
     filtered: null,  // boolean array if the individual datapoints are filtered or not
     plotConfiguration: null, //the configuration object array containing the scatter plot configuration 
+    spectrumConfiguration: null, //the configuration object array containing the spectrum plot configuration 
 	
 	/**
 	 * Gets the parameter channel index of an active (user accessible) parameter channel 
@@ -136,7 +137,10 @@ seDataModel.prototype= {
             this.apIncrements = this.inp.parameter_increments;
             
             // get plot configuration: 
-            this.plotConfiguration = this.inp.plot_configuration; 
+            this.plotConfiguration = this.inp.plot_configuration;
+
+            // get spectrum plot configuration:
+            this.spectrumConfiguration = this.inp.spectrum_configuration;
             
             //get column data: 
             this.d = this.inp.data; 
