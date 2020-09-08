@@ -262,7 +262,8 @@ seDataModel.prototype= {
     getIndexFromId: function(id) {
         //make a simple search: 
         for (var i=0; i<this.nd; i++){
-            if (this.getValue(i,this.idParameter) == id){
+            let id_decoded = decodeURIComponent(id);
+            if (this.getValue(i,this.idParameter) == id_decoded){
                 return i;
             }
         }
