@@ -260,9 +260,10 @@ seDataModel.prototype= {
      * Returns the datapoint index from a given dataset backend id (usually passed in by an url parameter)
      */
     getIndexFromId: function(id) {
+        let id_decoded = decodeURIComponent(id.replace(/\+/g, '%20'));
         //make a simple search: 
         for (var i=0; i<this.nd; i++){
-            let id_decoded = decodeURIComponent(id);
+            console.log(id_decoded, this.getValue(i,this.idParameter));
             if (this.getValue(i,this.idParameter) == id_decoded){
                 return i;
             }
