@@ -1,3 +1,3 @@
 # DropletSpectraAnalysis
 
-Analysis / Visualization of droplet / fragment mass spectra
+Analysis / Visualization of Mass Spectra with an emphasis on droplet / fragment spectra
