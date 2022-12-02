@@ -1,3 +1,7 @@
+"""
+Low level mass spectra processing
+"""
+
 import pymzml
 import numpy as np
 
