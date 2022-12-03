@@ -1,6 +1,7 @@
 import unittest
 import os
 import numpy as np
+import numpy.testing as np_test
 import MassSpectraAnalysis.mass_spectra_low_level_processing as ms_processing
 
 
@@ -17,8 +18,27 @@ class TestBasicMSProcessing(unittest.TestCase):
 
 	def test_total_sum_calculation(self):
 
-		sums_uncompressed = ms_processing.process_mzml(self.mzml_droplet_uncompressed, analysis_fct=ms_processing.spectrum_total_sum)
-		sums_compressed = ms_processing.process_mzml(self.mzml_droplet_compressed, analysis_fct=ms_processing.spectrum_total_sum)
+		sums_uncompressed = ms_processing.process_mzml(self.mzml_droplet_uncompressed,
+		                                               analysis_fct=ms_processing.spectrum_total_sum)
+		sums_compressed = ms_processing.process_mzml(self.mzml_droplet_compressed,
+		                                             analysis_fct=ms_processing.spectrum_total_sum)
+
+		self.assertEqual(type(sums_uncompressed), np.ndarray)
+		self.assertEqual(type(sums_compressed), np.ndarray)
+
+		np_test.assert_array_equal(sums_uncompressed.shape, [177])
+		np_test.assert_array_equal(sums_compressed.shape, [177])
 
 		self.assertAlmostEqual(sums_uncompressed[16], 563037.0)
 		self.assertAlmostEqual(sums_compressed[16], 563037.0)
+
+	def test_basic_chromatogram_calculation(self):
+
+		chromatogram = ms_processing.process_mzml(self.mzml_droplet_compressed,
+		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+
+		self.assertEqual(type(chromatogram), np.ndarray)
+		np_test.assert_array_equal(chromatogram.shape, [177, 2])
+
+		np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0])
+		np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0])
