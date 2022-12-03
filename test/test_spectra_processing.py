@@ -54,6 +54,35 @@ class TestBasicMSProcessing(unittest.TestCase):
 		np_test.assert_array_equal(result.shape, [4, 2])
 		np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0])
 
-
 	def test_scan_time_range_spectrum_processing(self):
-		pass
+
+		time_start = 100.0
+		time_stop = 200.0
+		result = ms_processing.process_mzml(self.mzml_droplet_compressed,
+		                                    time_range=(time_start, time_stop),
+		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+
+		np_test.assert_array_equal(result.shape, [27, 2])
+
+		self.assertAlmostEqual(result[0, 0], 105.00896)
+		self.assertAlmostEqual(result[-1, 0], 198.76896)
+
+		for sample in result[:, 0]:
+			self.assertTrue(time_start <= sample <= time_stop)
+
+
+	def test_scan_time_range_and_indexed_spectrum_processing(self):
+
+		time_start = 100.0
+		time_stop = 200.0
+
+		indices = [1, 10, 20, 21, 22, 100, 101, 102]  # mzml file is 1 based indexed
+		result = ms_processing.process_mzml(self.mzml_droplet_compressed,
+		                                    time_range=(time_start, time_stop),
+		                                    indices=indices,
+		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+
+		np_test.assert_array_equal(result.shape, [4, 2])
+
+		for sample in result[:, 0]:
+			self.assertTrue(time_start <= sample <= time_stop)

@@ -33,7 +33,7 @@ def spectrum_intensity_chromatogram(mz: np.ndarray, intens: np.ndarray, scan_tim
 	return scan_time[0], np.sum(intens)
 
 
-def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None):
+def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None, time_range=None):
 	"""
 	Processes spectra in a mzml file with an arbitrary analysis function
 
@@ -54,6 +54,7 @@ def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None):
 	:param analysis_fct: An arbitrary analysis function which transforms a mass spectrum to a result value (see above)
 	:param indices: Optional array of spectrum indices to process. A subset of spectra can be selected for analysis by
 		specifying them with their indices. If None, all spectra in the mzml files are processed
+	:param time_range: Scan / Acquisition time range to process: Tuple with (start time, stop time)
 	:return: Numpy array with the
 	"""
 	result = []
@@ -62,11 +63,13 @@ def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None):
 		running_index = 0
 		if indices is None:
 			for spectrum_mzml in mzml_data:
-				running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
+				if (time_range is None) or (time_range[0] <= spectrum_mzml.scan_time[0] <= time_range[1]):
+					running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
 		else:
 			for index in indices:
 				spectrum_mzml = mzml_data[index]
-				running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
+				if (time_range is None) or (time_range[0] <= spectrum_mzml.scan_time[0] <= time_range[1]):
+					running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
 
 	return np.array(result)
 
