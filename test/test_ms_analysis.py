@@ -14,8 +14,7 @@ class TestMSAnalysis(unittest.TestCase):
 		cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
 
 	def test_chromatogram_filtering(self):
-		chromatogram = ms_processing.process_mzml(self.mzml_droplet,
-		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+		chromatogram = ms_analysis.chromatogram_tic(self.mzml_droplet)
 
 		indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
 		index_filtered = ms_analysis.filter_chromatogram(chromatogram, indices=indices)

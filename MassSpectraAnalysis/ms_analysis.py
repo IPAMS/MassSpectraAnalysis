@@ -39,6 +39,10 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 	plt.tight_layout()
 
 
+def chromatogram_tic(mzml_file_path):
+	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
+
+
 def filter_chromatogram(chromatogram, indices=None, time_range=None):
 
 	if indices is not None:
