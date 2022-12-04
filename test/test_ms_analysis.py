@@ -39,36 +39,45 @@ class TestMSAnalysis(unittest.TestCase):
 
 	def test_simple_intensity_histogram_from_mzml(self):
 
-		ms_analysis.histogram(self.mzml_droplet)
-		plt.title('Full Histogram from MZML')
+		ms_analysis.histogram(self.mzml_droplet,
+		                      title='Full Histogram from MZML')
+		plt.show()
+
+	def test_full_intensity_histogram_from_mzml(self):
+
+		ms_analysis.histogram(self.mzml_droplet,
+		                      show_chromatogram=True,
+		                      title='Full Histogram from MZML with chromatography plot')
 		plt.show()
 
 	def test_time_filtered_intensity_histogram_from_mzml(self):
 
-		ms_analysis.histogram(self.mzml_droplet, time_range=(100, 200))
-		plt.title('Time Range Filtered from MZML')
+		ms_analysis.histogram(self.mzml_droplet, time_range=(100, 200),
+		                      title='Time Range Filtered from MZML')
 		plt.show()
 
 	def test_simple_intensity_histogram_from_chromatogram(self):
 
 		chromatogram = ms_processing.process_mzml(self.mzml_droplet,
 		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
-		ms_analysis.histogram(chromatogram)
-		plt.title('Full Histogram from Chromatogram')
+		ms_analysis.histogram(chromatogram,
+		                      title='Full Histogram from Chromatogram')
 		plt.show()
 
 	def test_time_filtered_intensity_histogram_from_chromatogram(self):
 
 		chromatogram = ms_processing.process_mzml(self.mzml_droplet,
 		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
-		ms_analysis.histogram(chromatogram, time_range=(100, 200))
-		plt.title('Time Filtered Histogram from Chromatogram')
+		ms_analysis.histogram(chromatogram, time_range=(100, 200),
+		                      show_chromatogram=True,
+		                      title='Time Filtered Histogram from Chromatogram')
 		plt.show()
 
 	def test_index_filtered_intensity_histogram_from_chromatogram(self):
 
 		chromatogram = ms_processing.process_mzml(self.mzml_droplet,
 		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
-		ms_analysis.histogram(chromatogram, indices=(10, 20, 30, 40))
-		plt.title('Index Filtered Histogram from Chromatogram')
+		ms_analysis.histogram(chromatogram, indices=(10, 20, 30, 40),
+		                      show_chromatogram=True,
+		                      title='Index Filtered Histogram from Chromatogram')
 		plt.show()

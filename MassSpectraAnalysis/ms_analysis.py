@@ -7,23 +7,36 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def histogram(input_data, bins=100, figsize=(10, 5), xlabel='Total Intensity',
-              indices=None, time_range=None, analysis_fct=ms_proc.spectrum_total_sum):
+def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
+              indices=None, time_range=None, analysis_fct=ms_proc.spectrum_intensity_chromatogram,
+              show_chromatogram=False, title=None):
 
 	if type(input_data) is np.ndarray:
-		filtered_chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
-		raw_result_values = filtered_chromatogram[:, 1]
+		chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
 	elif type(input_data) is str:
-		raw_result_values = ms_proc.process_mzml(input_data, indices=indices,
+		chromatogram = ms_proc.process_mzml(input_data, indices=indices,
 		                                         time_range=time_range, analysis_fct=analysis_fct)
 	else:
 		raise ValueError('Illegal input data type for MS histrogram. Input data can be an mzml file path or a'
 		                 'chromatographic data set (scan time - value pairs in an array)')
 
 	plt.figure(figsize=figsize)
-	plt.hist(raw_result_values, bins=bins)
-	plt.xlabel(xlabel)
+	if show_chromatogram:
+		plt.subplot(2, 1, 1)
+
+	plt.hist(chromatogram[:, 1], bins=bins)
+	plt.xlabel(intensity_label)
 	plt.ylabel('Frequency')
+
+	if show_chromatogram:
+		plt.subplot(2, 1, 2)
+		plt.plot(chromatogram[:, 0], chromatogram[:, 1])
+		plt.ylabel(intensity_label)
+		plt.xlabel('Sample Time')
+
+	if title:
+		plt.suptitle(title)
+	plt.tight_layout()
 
 
 def filter_chromatogram(chromatogram, indices=None, time_range=None):
