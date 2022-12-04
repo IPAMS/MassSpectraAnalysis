@@ -11,7 +11,8 @@ def histogram(input_data, bins=100, figsize=(10, 5), xlabel='Total Intensity',
               indices=None, time_range=None, analysis_fct=ms_proc.spectrum_total_sum):
 
 	if type(input_data) is np.ndarray:
-		pass
+		filtered_chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
+		raw_result_values = filtered_chromatogram[:, 1]
 	elif type(input_data) is str:
 		raw_result_values = ms_proc.process_mzml(input_data, indices=indices,
 		                                         time_range=time_range, analysis_fct=analysis_fct)
