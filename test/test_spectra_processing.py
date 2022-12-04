@@ -70,7 +70,6 @@ class TestBasicMSProcessing(unittest.TestCase):
 		for sample in result[:, 0]:
 			self.assertTrue(time_start <= sample <= time_stop)
 
-
 	def test_scan_time_range_and_indexed_spectrum_processing(self):
 
 		time_start = 100.0

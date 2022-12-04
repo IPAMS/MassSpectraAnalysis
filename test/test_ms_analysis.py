@@ -1,0 +1,56 @@
+import unittest
+import os
+import numpy.testing as np_test
+import matplotlib.pyplot as plt
+import MassSpectraAnalysis.ms_analysis as ms_analysis
+import MassSpectraAnalysis.mass_spectra_low_level_processing as ms_processing
+
+
+class TestMSAnalysis(unittest.TestCase):
+
+	@classmethod
+	def setUpClass(cls):
+		mzml_base_path = os.path.join('test', 'mzml_testfiles')
+		cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+
+	def test_chromatogram_filtering(self):
+		chromatogram = ms_processing.process_mzml(self.mzml_droplet,
+		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+
+		indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
+		index_filtered = ms_analysis.filter_chromatogram(chromatogram, indices=indices)
+		np_test.assert_array_equal(index_filtered.shape, [11, 2])
+		np_test.assert_array_equal(index_filtered[6], [442.24096, 694279.0])
+
+		time_start = 100.0
+		time_stop = 200.0
+		time_filtered = ms_analysis.filter_chromatogram(chromatogram, time_range=(time_start, time_stop))
+		np_test.assert_array_equal(time_filtered.shape, [27, 2])
+
+		for sample in time_filtered[:, 0]:
+			self.assertTrue(time_start <= sample <= time_stop)
+
+		index_and_time_filtered = ms_analysis.filter_chromatogram(chromatogram, indices=indices,
+		                                                          time_range=(time_start, time_stop))
+		np_test.assert_array_equal(index_and_time_filtered.shape, [3, 2])
+
+		for sample in index_and_time_filtered[:, 0]:
+			self.assertTrue(time_start <= sample <= time_stop)
+
+	def test_simple_intensity_histogram_from_mzml(self):
+
+		ms_analysis.histogram(self.mzml_droplet)
+		plt.show()
+
+	#def test_simple_intensity_histogram_from_chromatogram(self):
+
+	#	chromatogram = ms_processing.process_mzml(self.mzml_droplet,
+	#	                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+	#	ms_analysis.histogram(chromatogram)
+	#	plt.show()
+
+
+#	def test_intensity_histogram_with_time_range(self):
+
+#		ms_analysis.histogram(self.mzml_droplet)
+#		plt.show()
