@@ -15,9 +15,9 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 		chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
 	elif type(input_data) is str:
 		chromatogram = ms_proc.process_mzml(input_data, indices=indices,
-		                                         time_range=time_range, analysis_fct=analysis_fct)
+		                                    time_range=time_range, analysis_fct=analysis_fct)
 	else:
-		raise ValueError('Illegal input data type for MS histrogram. Input data can be an mzml file path or a'
+		raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'
 		                 'chromatographic data set (scan time - value pairs in an array)')
 
 	plt.figure(figsize=figsize)
