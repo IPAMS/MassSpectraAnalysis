@@ -56,8 +56,6 @@ class TestMSAnalysis(unittest.TestCase):
 		for sample in function_filtered[:, 1]:
 			self.assertTrue(7.8e5 <= sample <= 8.2e5)
 
-
-
 	def test_simple_intensity_histogram_from_mzml(self):
 
 		ms_analysis.histogram(self.mzml_droplet,
@@ -102,3 +100,14 @@ class TestMSAnalysis(unittest.TestCase):
 		                      show_chromatogram=True,
 		                      title='Index Filtered Histogram from Chromatogram')
 		plt.show()
+
+	def test_summed_mass_spectrum_calculation(self):
+
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.mzml_droplet, [10, 11, 12, 20, 30])
+		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
+		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
+		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)
+
+		np_test.assert_array_equal(summed_spectrum['intens'].shape, [14001])
+		self.assertAlmostEqual(summed_spectrum['intens'][10850], 29)
+		self.assertAlmostEqual(summed_spectrum['intens'][10855], 153)

@@ -7,6 +7,35 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
+def chromatogram_tic(mzml_file_path):
+	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
+
+
+def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_function=None):
+
+	if indices is not None:
+		chrom_index_filtered = chromatogram[indices, :]
+	else:
+		chrom_index_filtered = chromatogram
+
+	if time_range is not None:
+		time_selected_indices = np.where(np.logical_and(
+			time_range[0] <= chrom_index_filtered[:, 0],
+			chrom_index_filtered[:, 0] <= time_range[1]))[0]
+
+		chrom_index_time_filtered = chrom_index_filtered[time_selected_indices, :]
+	else:
+		chrom_index_time_filtered = chrom_index_filtered
+
+	if filter_function is not None:
+		selected = np.apply_along_axis(filter_function, 1, chrom_index_time_filtered)
+		chrom_filtered = chrom_index_time_filtered[selected]
+	else:
+		chrom_filtered = chrom_index_time_filtered
+
+	return chrom_filtered
+
+
 def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
               indices=None, time_range=None, analysis_fct=ms_proc.spectrum_intensity_chromatogram,
               show_chromatogram=False, title=None):
@@ -39,30 +68,18 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 	plt.tight_layout()
 
 
-def chromatogram_tic(mzml_file_path):
-	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
+def sum_mass_spectrum():
+	pass
 
 
-def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_function=None):
+def calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_indices):
+	mz = ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_mz, indices=[1])[0]
+	intensities = ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensities,
+	                                   indices=selected_spectra_indices)
 
-	if indices is not None:
-		chrom_index_filtered = chromatogram[indices, :]
-	else:
-		chrom_index_filtered = chromatogram
+	summed_intensities = np.sum(intensities, axis=0)
+	return {'mz': mz, 'intens': summed_intensities}
 
-	if time_range is not None:
-		time_selected_indices = np.where(np.logical_and(
-			time_range[0] <= chrom_index_filtered[:, 0],
-			chrom_index_filtered[:, 0] <= time_range[1]))[0]
 
-		chrom_index_time_filtered = chrom_index_filtered[time_selected_indices, :]
-	else:
-		chrom_index_time_filtered = chrom_index_filtered
-
-	if filter_function is not None:
-		selected = np.apply_along_axis(filter_function, 1, chrom_index_time_filtered)
-		chrom_filtered = chrom_index_time_filtered[selected]
-	else:
-		chrom_filtered = chrom_index_time_filtered
-
-	return chrom_filtered
+def plot_mass_spectrum(mass_spectrum):
+	pass

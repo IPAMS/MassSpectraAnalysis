@@ -33,6 +33,45 @@ def spectrum_intensity_chromatogram(mz: np.ndarray, intens: np.ndarray, scan_tim
 	return scan_time[0], np.sum(intens)
 
 
+def spectrum_mz(mz: np.ndarray, intens: np.ndarray, scan_time: tuple, index: int) -> np.ndarray:
+	"""
+	Returns the m/z vector of the processed spectrum
+
+	:param mz: Samples on m/z axis
+	:param intens: Intensities for the individual m/z values
+	:param scan_time: Aquisition / Scan Time for the indvidual spectrum (tuple with scan time and unit identifier)
+	:param index: Running index of the spectrum
+	:return: Tuple of scan time and total sum of all intensities in the spectrum
+	"""
+	return mz
+
+
+def spectrum_scan_time_and_intensities(mz: np.ndarray, intens: np.ndarray, scan_time: tuple, index: int) -> tuple:
+	"""
+	Returns a tuple of the scan time and the intensity values
+
+	:param mz: Samples on m/z axis
+	:param intens: Intensities for the individual m/z values
+	:param scan_time: Aquisition / Scan Time for the indvidual spectrum (tuple with scan time and unit identifier)
+	:param index: Running index of the spectrum
+	:return: Tuple of scan time and total sum of all intensities in the spectrum
+	"""
+	return scan_time[0], intens
+
+
+def spectrum_intensities(mz: np.ndarray, intens: np.ndarray, scan_time: tuple, index: int) -> tuple:
+	"""
+	Returns the intensity values of a spectrum
+
+	:param mz: Samples on m/z axis
+	:param intens: Intensities for the individual m/z values
+	:param scan_time: Aquisition / Scan Time for the indvidual spectrum (tuple with scan time and unit identifier)
+	:param index: Running index of the spectrum
+	:return: Tuple of scan time and total sum of all intensities in the spectrum
+	"""
+	return intens
+
+
 def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None, time_range=None):
 	"""
 	Processes spectra in a mzml file with an arbitrary analysis function
