@@ -43,20 +43,26 @@ def chromatogram_tic(mzml_file_path):
 	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
 
 
-def filter_chromatogram(chromatogram, indices=None, time_range=None):
+def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_function=None):
 
 	if indices is not None:
-		chromatogram_index_filtered = chromatogram[indices, :]
+		chrom_index_filtered = chromatogram[indices, :]
 	else:
-		chromatogram_index_filtered = chromatogram
+		chrom_index_filtered = chromatogram
 
 	if time_range is not None:
 		time_selected_indices = np.where(np.logical_and(
-			time_range[0] <= chromatogram_index_filtered[:, 0],
-			chromatogram_index_filtered[:, 0] <= time_range[1]))[0]
+			time_range[0] <= chrom_index_filtered[:, 0],
+			chrom_index_filtered[:, 0] <= time_range[1]))[0]
 
-		chromatogram_filtered = chromatogram_index_filtered[time_selected_indices, :]
+		chrom_index_time_filtered = chrom_index_filtered[time_selected_indices, :]
 	else:
-		chromatogram_filtered = chromatogram_index_filtered
+		chrom_index_time_filtered = chrom_index_filtered
 
-	return chromatogram_filtered
+	if filter_function is not None:
+		selected = np.apply_along_axis(filter_function, 1, chrom_index_time_filtered)
+		chrom_filtered = chrom_index_time_filtered[selected]
+	else:
+		chrom_filtered = chrom_index_time_filtered
+
+	return chrom_filtered
