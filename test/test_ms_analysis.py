@@ -3,7 +3,7 @@ import os
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 import MassSpectraAnalysis.ms_analysis as ms_analysis
-import MassSpectraAnalysis.mass_spectra_low_level_processing as ms_processing
+import MassSpectraAnalysis.ms_low_level_processing as ms_processing
 
 
 class TestMSAnalysis(unittest.TestCase):
@@ -16,25 +16,25 @@ class TestMSAnalysis(unittest.TestCase):
 	def test_chromatogram_filtering(self):
 		chromatogram = ms_analysis.chromatogram_tic(self.mzml_droplet)
 
-		# index based filtering:
+		# id based filtering:
 		indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
 		index_filtered = ms_analysis.filter_chromatogram(chromatogram, indices=indices)
-		np_test.assert_array_equal(index_filtered.shape, [11, 2])
-		np_test.assert_array_equal(index_filtered[6], [442.24096, 694279.0])
+		np_test.assert_array_equal(index_filtered.shape, [11, 3])
+		np_test.assert_array_equal(index_filtered[6], [442.24096, 694279.0, 101])
 
 		# time based filtering:
 		time_start = 100.0
 		time_stop = 200.0
 		time_filtered = ms_analysis.filter_chromatogram(chromatogram, time_range=(time_start, time_stop))
-		np_test.assert_array_equal(time_filtered.shape, [27, 2])
+		np_test.assert_array_equal(time_filtered.shape, [27, 3])
 
 		for sample in time_filtered[:, 0]:
 			self.assertTrue(time_start <= sample <= time_stop)
 
-		# index and time based filtering:
+		# id and time based filtering:
 		index_and_time_filtered = ms_analysis.filter_chromatogram(chromatogram, indices=indices,
 		                                                          time_range=(time_start, time_stop))
-		np_test.assert_array_equal(index_and_time_filtered.shape, [3, 2])
+		np_test.assert_array_equal(index_and_time_filtered.shape, [3, 3])
 
 		for sample in index_and_time_filtered[:, 0]:
 			self.assertTrue(time_start <= sample <= time_stop)
@@ -48,7 +48,7 @@ class TestMSAnalysis(unittest.TestCase):
 				return False
 
 		function_filtered = ms_analysis.filter_chromatogram(chromatogram, filter_function=filter_function)
-		np_test.assert_array_equal(function_filtered.shape, [11, 2])
+		np_test.assert_array_equal(function_filtered.shape, [11, 3])
 
 		for sample in function_filtered[:, 0]:
 			self.assertTrue(sample > 630)

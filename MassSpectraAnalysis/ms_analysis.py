@@ -2,7 +2,7 @@
 High level mass spectra analysis
 """
 
-import MassSpectraAnalysis.mass_spectra_low_level_processing as ms_proc
+import MassSpectraAnalysis.ms_low_level_processing as ms_proc
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -68,8 +68,8 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 	plt.tight_layout()
 
 
-def sum_mass_spectrum():
-	pass
+def sum_mass_spectrum(mzml_file_path, selected_spectra_indices):
+	summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_indices)
 
 
 def calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_indices):

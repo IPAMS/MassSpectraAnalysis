@@ -2,7 +2,7 @@ import unittest
 import os
 import numpy as np
 import numpy.testing as np_test
-import MassSpectraAnalysis.mass_spectra_low_level_processing as ms_processing
+import MassSpectraAnalysis.ms_low_level_processing as ms_processing
 
 
 class TestBasicMSProcessing(unittest.TestCase):
@@ -38,10 +38,10 @@ class TestBasicMSProcessing(unittest.TestCase):
 		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
 
 		self.assertEqual(type(chromatogram), np.ndarray)
-		np_test.assert_array_equal(chromatogram.shape, [177, 2])
+		np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
-		np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0])
-		np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0])
+		np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0, 17])
+		np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0, 101])
 
 	def test_indexed_spectrum_processing(self):
 
@@ -51,8 +51,8 @@ class TestBasicMSProcessing(unittest.TestCase):
 		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
 
 		self.assertEqual(type(result), np.ndarray)
-		np_test.assert_array_equal(result.shape, [4, 2])
-		np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0])
+		np_test.assert_array_equal(result.shape, [4, 3])
+		np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0, 101])
 
 	def test_scan_time_range_spectrum_processing(self):
 
@@ -62,7 +62,7 @@ class TestBasicMSProcessing(unittest.TestCase):
 		                                    time_range=(time_start, time_stop),
 		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
 
-		np_test.assert_array_equal(result.shape, [27, 2])
+		np_test.assert_array_equal(result.shape, [27, 3])
 
 		self.assertAlmostEqual(result[0, 0], 105.00896)
 		self.assertAlmostEqual(result[-1, 0], 198.76896)
@@ -81,7 +81,7 @@ class TestBasicMSProcessing(unittest.TestCase):
 		                                    indices=indices,
 		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
 
-		np_test.assert_array_equal(result.shape, [4, 2])
+		np_test.assert_array_equal(result.shape, [4, 3])
 
 		for sample in result[:, 0]:
 			self.assertTrue(time_start <= sample <= time_stop)
