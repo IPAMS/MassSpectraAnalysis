@@ -13,6 +13,8 @@ class TestMSAnalysis(unittest.TestCase):
 		mzml_base_path = os.path.join('test', 'mzml_testfiles')
 		cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
 
+		cls.test_result_path = os.path.join('test', 'test_results')
+
 	def test_chromatogram_filtering(self):
 		chromatogram = ms_analysis.chromatogram_tic(self.mzml_droplet)
 
@@ -55,6 +57,15 @@ class TestMSAnalysis(unittest.TestCase):
 
 		for sample in function_filtered[:, 1]:
 			self.assertTrue(7.8e5 <= sample <= 8.2e5)
+
+	def test_chromatogram_saving_and_reading(self):
+		chromatogram = ms_analysis.chromatogram_tic(self.mzml_droplet)
+
+		chromatogram_file_path = os.path.join(self.test_result_path, 'test_chromatogram')
+		ms_analysis.save_chromatogram(chromatogram_file_path, chromatogram)
+		read_chromatogram = ms_analysis.load_chromatogram(chromatogram_file_path)
+
+		np_test.assert_array_equal(chromatogram, read_chromatogram)
 
 	def test_simple_intensity_histogram_from_mzml(self):
 

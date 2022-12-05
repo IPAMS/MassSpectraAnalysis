@@ -11,6 +11,14 @@ def chromatogram_tic(mzml_file_path):
 	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
 
 
+def save_chromatogram(chromatogram_file_path, chromatogram):
+	np.save(chromatogram_file_path, chromatogram)
+
+
+def load_chromatogram(chromatogram_file_path):
+	return np.load(chromatogram_file_path+'.npy')
+
+
 def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_function=None):
 
 	if indices is not None:
