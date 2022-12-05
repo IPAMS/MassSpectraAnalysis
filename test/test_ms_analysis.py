@@ -111,3 +111,14 @@ class TestMSAnalysis(unittest.TestCase):
 		np_test.assert_array_equal(summed_spectrum['intens'].shape, [14001])
 		self.assertAlmostEqual(summed_spectrum['intens'][10850], 29)
 		self.assertAlmostEqual(summed_spectrum['intens'][10855], 153)
+
+	def test_summed_mass_spectrum_plotting(self):
+
+		ms_analysis.sum_mass_spectrum(self.mzml_droplet, [10, 11, 12, 20, 30])
+		plt.show()
+
+		ms_analysis.sum_mass_spectrum(self.mzml_droplet, range(100, 120))
+		plt.show()
+
+		ms_analysis.sum_mass_spectrum(self.mzml_droplet, range(100, 120), normalized=True)
+		plt.show()
