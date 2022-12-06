@@ -3,7 +3,6 @@ import os
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 import MassSpectraAnalysis.ms_analysis as ms_analysis
-import MassSpectraAnalysis.ms_basic_processing as ms_processing
 
 
 class TestMSAnalysis(unittest.TestCase):
