@@ -2,7 +2,7 @@ import unittest
 import os
 import numpy as np
 import numpy.testing as np_test
-import MassSpectraAnalysis.ms_low_level_processing as ms_processing
+import MassSpectraAnalysis.ms_basic_processing as ms_processing
 
 
 class TestBasicMSProcessing(unittest.TestCase):

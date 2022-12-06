@@ -128,4 +128,8 @@ def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index
 
 	return running_index
 
+
+def process_hdf5(hdf5_file_path, analysis_fct=spectrum_total_sum, indices=None, time_range=None):
+	pass
+
 # def histogram(entweder spectrum oder chromatogram):
