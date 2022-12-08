@@ -72,7 +72,20 @@ def spectrum_intensities(mz: np.ndarray, intens: np.ndarray, scan_time: tuple, i
 	return intens
 
 
-def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None, time_range=None):
+def spectrum_intensities_with_metadata(mz: np.ndarray, intens: np.ndarray, scan_time: tuple, id: int) -> tuple:
+	"""
+	Returns the intensity values of a spectrum
+
+	:param mz: Samples on m/z axis
+	:param intens: Intensities for the individual m/z values
+	:param scan_time: Aquisition / Scan Time for the indvidual spectrum (tuple with scan time and unit identifier)
+	:param id: Identifier (ID) of the spectrum
+	:return: Tuple of scan time and total sum of all intensities in the spectrum
+	"""
+	return scan_time[0], id, intens
+
+
+def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None, time_range=None, return_numpy=True):
 	"""
 	Processes spectra in a mzml file with an arbitrary analysis function
 
@@ -110,7 +123,10 @@ def process_mzml(mzml_file_path, analysis_fct=spectrum_total_sum, indices=None, 
 				if (time_range is None) or (time_range[0] <= spectrum_mzml.scan_time[0] <= time_range[1]):
 					running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
 
-	return np.array(result)
+	if return_numpy:
+		return np.array(result)
+	else:
+		return(result)
 
 
 def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index):

@@ -1,8 +1,6 @@
 import unittest
 import os
-import numpy.testing as np_test
-import matplotlib.pyplot as plt
-import MassSpectraAnalysis.ms_analysis as ms_analysis
+import MassSpectraAnalysis.hdf5 as ms_hdf5
 
 
 class TestHDF5MSFiles(unittest.TestCase):
@@ -15,4 +13,6 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.test_result_path = os.path.join('test', 'test_results')
 
 	def test_hdf5_writing_from_mzml(self):
-		pass
+		hdf5_result_path = os.path.join(self.test_result_path, 'droplet_ms.hdf5')
+		ms_hdf5.save_spectra_hdf5(self.mzml_droplet, hdf5_result_path)
+
