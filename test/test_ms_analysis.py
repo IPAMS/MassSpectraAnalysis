@@ -28,10 +28,11 @@ class TestMSAnalysis(unittest.TestCase):
 	def test_summed_mass_spectrum_plotting(self):
 
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, [10, 11, 12, 20, 30])
-		plt.show()
+		plt.savefig('test/test_results/summed_mass_spec_individual_ids.pdf')
 
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, range(100, 120))
-		plt.show()
+		plt.savefig('test/test_results/summed_mass_spec_range_ids.pdf')
 
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, range(100, 120), normalized=True)
-		plt.show()
+		plt.savefig('test/test_results/summed_mass_spec_range_ids_normalized.pdf')
+

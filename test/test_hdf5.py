@@ -1,6 +1,10 @@
 import unittest
 import os
 import MassSpectraAnalysis.hdf5 as ms_hdf5
+import MassSpectraAnalysis.ms_basic_processing as ms_processing
+import MassSpectraAnalysis.ms_analysis as ms_analysis
+import numpy.testing as np_test
+import matplotlib.pyplot as plt
 
 
 class TestHDF5MSFiles(unittest.TestCase):
@@ -9,10 +13,30 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def setUpClass(cls):
 		mzml_base_path = os.path.join('test', 'mzml_testfiles')
 		cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
-
 		cls.test_result_path = os.path.join('test', 'test_results')
+		cls.hdf5_file_path = os.path.join('test', 'test_results', 'droplet_ms.hdf5')
 
 	def test_hdf5_writing_from_mzml(self):
 		hdf5_result_path = os.path.join(self.test_result_path, 'droplet_ms.hdf5')
-		ms_hdf5.save_spectra_hdf5(self.mzml_droplet, hdf5_result_path)
+		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_result_path)
 
+	def test_summed_mass_spectrum_calculation(self):
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])
+		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
+		# print(type(summed_spectrum['mz']))
+		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
+		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)
+
+		np_test.assert_array_equal(summed_spectrum['intens'].shape, [14001])
+		self.assertAlmostEqual(summed_spectrum['intens'][10850], 29)
+		self.assertAlmostEqual(summed_spectrum['intens'][10855], 153)
+
+	def test_summed_mass_spectrum_plotting(self):
+		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])
+		plt.savefig('test/test_results/summed_mass_spec_individual_ids_hdf5.pdf')
+
+		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, range(100, 120))
+		plt.savefig('test/test_results/summed_mass_spec_range_ids_hdf5.pdf')
+
+		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, range(100, 120), normalized=True)
+		plt.savefig('test/test_results/summed_mass_spec_range_ids_normalized_hdf5.pdf')

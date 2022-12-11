@@ -3,85 +3,86 @@ import os
 import numpy as np
 import numpy.testing as np_test
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
+import MassSpectraAnalysis.spectrum_tools as spec_tools
 
 
 class TestBasicMSProcessing(unittest.TestCase):
 
-	@classmethod
-	def setUpClass(cls):
-		mzml_base_path = os.path.join('test', 'mzml_testfiles')
+    @classmethod
+    def setUpClass(cls):
+        mzml_base_path = os.path.join('test', 'mzml_testfiles')
 
-		cls.mzml_droplet_uncompressed = os.path.join(mzml_base_path,
-		                                             '11092022_ACNH2O_5050_PI10001.mzML')
-		cls.mzml_droplet_compressed = os.path.join(mzml_base_path,
-		                                             '11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.mzml_droplet_uncompressed = os.path.join(mzml_base_path,
+                                                     '11092022_ACNH2O_5050_PI10001.mzML')
+        cls.mzml_droplet_compressed = os.path.join(mzml_base_path,
+                                                   '11092022_ACNH2O_5050_PI10001.mzML.gz')
 
-	def test_total_sum_calculation(self):
+    def test_total_sum_calculation(self):
 
-		sums_uncompressed = ms_processing.process_mzml(self.mzml_droplet_uncompressed,
-		                                               analysis_fct=ms_processing.spectrum_total_sum)
-		sums_compressed = ms_processing.process_mzml(self.mzml_droplet_compressed,
-		                                             analysis_fct=ms_processing.spectrum_total_sum)
+        sums_uncompressed = ms_processing.process_file(self.mzml_droplet_uncompressed,
+                                                       analysis_fct=spec_tools.spectrum_total_sum)
+        sums_compressed = ms_processing.process_file(self.mzml_droplet_compressed,
+                                                     analysis_fct=spec_tools.spectrum_total_sum)
 
-		self.assertEqual(type(sums_uncompressed), np.ndarray)
-		self.assertEqual(type(sums_compressed), np.ndarray)
+        self.assertEqual(type(sums_uncompressed), np.ndarray)
+        self.assertEqual(type(sums_compressed), np.ndarray)
 
-		np_test.assert_array_equal(sums_uncompressed.shape, [177])
-		np_test.assert_array_equal(sums_compressed.shape, [177])
+        np_test.assert_array_equal(sums_uncompressed.shape, [177])
+        np_test.assert_array_equal(sums_compressed.shape, [177])
 
-		self.assertAlmostEqual(sums_uncompressed[16], 563037.0)
-		self.assertAlmostEqual(sums_compressed[16], 563037.0)
+        self.assertAlmostEqual(sums_uncompressed[16], 563037.0)
+        self.assertAlmostEqual(sums_compressed[16], 563037.0)
 
-	def test_basic_chromatogram_calculation(self):
+    def test_basic_chromatogram_calculation(self):
 
-		chromatogram = ms_processing.process_mzml(self.mzml_droplet_compressed,
-		                                          analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+        chromatogram = ms_processing.process_file(self.mzml_droplet_compressed,
+                                                  analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
-		self.assertEqual(type(chromatogram), np.ndarray)
-		np_test.assert_array_equal(chromatogram.shape, [177, 3])
+        self.assertEqual(type(chromatogram), np.ndarray)
+        np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
-		np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0, 17])
-		np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0, 101])
+        np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0, 17])
+        np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0, 101])
 
-	def test_indexed_spectrum_processing(self):
+    def test_indexed_spectrum_processing(self):
 
-		indices = [1, 10, 20, 101]  # mzml file is 1 based indexed
-		result = ms_processing.process_mzml(self.mzml_droplet_compressed,
-		                                    indices=indices,
-		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+        indices = [1, 10, 20, 101]  # mzml file is 1 based indexed
+        result = ms_processing.process_file(self.mzml_droplet_compressed,
+                                            indices=indices,
+                                            analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
-		self.assertEqual(type(result), np.ndarray)
-		np_test.assert_array_equal(result.shape, [4, 3])
-		np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0, 101])
+        self.assertEqual(type(result), np.ndarray)
+        np_test.assert_array_equal(result.shape, [4, 3])
+        np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0, 101])
 
-	def test_scan_time_range_spectrum_processing(self):
+    def test_scan_time_range_spectrum_processing(self):
 
-		time_start = 100.0
-		time_stop = 200.0
-		result = ms_processing.process_mzml(self.mzml_droplet_compressed,
-		                                    time_range=(time_start, time_stop),
-		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+        time_start = 100.0
+        time_stop = 200.0
+        result = ms_processing.process_file(self.mzml_droplet_compressed,
+                                            time_range=(time_start, time_stop),
+                                            analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
-		np_test.assert_array_equal(result.shape, [27, 3])
+        np_test.assert_array_equal(result.shape, [27, 3])
 
-		self.assertAlmostEqual(result[0, 0], 105.00896)
-		self.assertAlmostEqual(result[-1, 0], 198.76896)
+        self.assertAlmostEqual(result[0, 0], 105.00896)
+        self.assertAlmostEqual(result[-1, 0], 198.76896)
 
-		for sample in result[:, 0]:
-			self.assertTrue(time_start <= sample <= time_stop)
+        for sample in result[:, 0]:
+            self.assertTrue(time_start <= sample <= time_stop)
 
-	def test_scan_time_range_and_indexed_spectrum_processing(self):
+    def test_scan_time_range_and_indexed_spectrum_processing(self):
 
-		time_start = 100.0
-		time_stop = 200.0
+        time_start = 100.0
+        time_stop = 200.0
 
-		indices = [1, 10, 20, 21, 22, 100, 101, 102]  # mzml file is 1 based indexed
-		result = ms_processing.process_mzml(self.mzml_droplet_compressed,
-		                                    time_range=(time_start, time_stop),
-		                                    indices=indices,
-		                                    analysis_fct=ms_processing.spectrum_intensity_chromatogram)
+        indices = [1, 10, 20, 21, 22, 100, 101, 102]  # mzml file is 1 based indexed
+        result = ms_processing.process_file(self.mzml_droplet_compressed,
+                                            time_range=(time_start, time_stop),
+                                            indices=indices,
+                                            analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
-		np_test.assert_array_equal(result.shape, [4, 3])
+        np_test.assert_array_equal(result.shape, [4, 3])
 
-		for sample in result[:, 0]:
-			self.assertTrue(time_start <= sample <= time_stop)
+        for sample in result[:, 0]:
+            self.assertTrue(time_start <= sample <= time_stop)

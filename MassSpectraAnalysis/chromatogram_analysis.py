@@ -3,12 +3,13 @@ High level chromatogram data analysis and processing
 """
 
 import MassSpectraAnalysis.ms_basic_processing as ms_proc
+import MassSpectraAnalysis.spectrum_tools as spec_tools
 import numpy as np
 import matplotlib.pyplot as plt
 
 
 def chromatogram_tic(mzml_file_path):
-	return ms_proc.process_mzml(mzml_file_path, analysis_fct=ms_proc.spectrum_intensity_chromatogram)
+	return ms_proc.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
 
 def save_chromatogram(chromatogram_file_path, chromatogram):
@@ -45,13 +46,13 @@ def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_func
 
 
 def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
-              indices=None, time_range=None, analysis_fct=ms_proc.spectrum_intensity_chromatogram,
+              indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
               show_chromatogram=False, title=None):
 
 	if type(input_data) is np.ndarray:
 		chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
 	elif type(input_data) is str:
-		chromatogram = ms_proc.process_mzml(input_data, indices=indices,
+		chromatogram = ms_proc.process_file(input_data, indices=indices,
 		                                    time_range=time_range, analysis_fct=analysis_fct)
 	else:
 		raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'
