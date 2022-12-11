@@ -1,6 +1,5 @@
 import unittest
 import os
-import MassSpectraAnalysis.hdf5 as ms_hdf5
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import numpy.testing as np_test
@@ -23,7 +22,6 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def test_summed_mass_spectrum_calculation(self):
 		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])
 		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
-		# print(type(summed_spectrum['mz']))
 		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
 		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)
 

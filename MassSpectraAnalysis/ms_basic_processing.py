@@ -22,7 +22,7 @@ def process_file(file_path, analysis_fct=None, indices=None, time_range=None, re
         data = ms_mzml.process_mzml(file_path, analysis_fct, indices, time_range, return_numpy)
         return data
     else:
-        raise Exception("No appropriate file is supplied. Hdf5 or mzml required.")
+        raise Exception("No appropriate file is supplied. .hdf5 or .mzML required.")
 
 
 def save_spectra_hdf5(mzml_file_path, hdf5_file_path):
