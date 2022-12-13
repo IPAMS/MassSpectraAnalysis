@@ -1,8 +1,12 @@
 import unittest
 import os
+
+import pymzml.run
+
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
+import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 
@@ -19,6 +23,11 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def test_hdf5_writing_from_mzml(self):
 		hdf5_result_path = os.path.join(self.test_result_path, 'droplet_ms.hdf5')
 		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_result_path)
+
+		with ms_hdf5.Reader(hdf5_result_path) as hdf5_data, pymzml.run.Reader(self.mzml_droplet) as mzml_data:
+			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_data.get_spectrum_count())
+
+
 
 	def test_summed_mass_spectrum_calculation(self):
 		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])

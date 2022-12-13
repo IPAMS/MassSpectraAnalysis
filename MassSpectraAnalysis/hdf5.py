@@ -19,9 +19,10 @@ class Reader(object):
 
     def __next__(self):
         if self.iter < self.spectrum_count:
+            result = Spectrum(self.file['ids'][self.iter], self.file['mz'],
+                              self.file['scan times'][self.iter], self.file['intensity'][self.iter, :])
             self.iter = self.iter + 1
-            return Spectrum(self.file['ids'][self.iter], self.file['mz'],
-                            self.file['scan times'][self.iter], self.file['intensity'][self.iter, :])
+            return result
         else:
             raise StopIteration
 
@@ -42,6 +43,9 @@ class Reader(object):
 
     def __iter__(self):
         return self
+
+    def get_spectrum_count(self):
+        return self.spectrum_count
 
 
 def process_hdf5(hdf5_file_path, analysis_fct, indices, time_range, return_numpy):
@@ -73,7 +77,7 @@ def __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_i
             spectrum_hdf.id)
     )
     running_index += 1
-    if running_index % 5000 == 0:
+    if running_index % 100 == 0:
         print(running_index)
 
     return running_index
