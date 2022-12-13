@@ -31,10 +31,16 @@ def save_spectra_hdf5(mzml_file_path, hdf5_file_path):
                            return_numpy=False)
     scan_times = [sp[0] for sp in spectra]
     ids = [sp[1] for sp in spectra]
-    intens = np.array([sp[2] for sp in spectra])
+    intens = [sp[2] for sp in spectra]
 
     with h5py.File(hdf5_file_path, "w") as h5f:
-        h5f.create_dataset("mz", data=mz)
-        h5f.create_dataset("ids", data=ids)
+        h5f.create_dataset('mz', data=mz)
         h5f.create_dataset("scan times", data=scan_times)
-        h5f.create_dataset("intensity", data=intens, compression="gzip")
+        #h5f.create_dataset("intensity", data=intens, compression="gzip")
+        spectra_group = h5f.create_group('spectra')
+        for i, spectrum in enumerate(intens):
+            spectrum_dataset = spectra_group.create_dataset(str(i), data=spectrum)
+            spectrum_dataset.attrs['id'] = ids[i]
+
+
+

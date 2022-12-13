@@ -19,7 +19,7 @@ class TestChromatogramAnalysis(unittest.TestCase):
         chromatogram = chroma_analysis.chromatogram_tic(self.mzml_droplet)
         np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
-        # id based filtering:
+        # identifier based filtering:
         indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
         index_filtered = chroma_analysis.filter_chromatogram(chromatogram, indices=indices)
         np_test.assert_array_equal(index_filtered.shape, [11, 3])
@@ -34,7 +34,7 @@ class TestChromatogramAnalysis(unittest.TestCase):
         for sample in time_filtered[:, 0]:
             self.assertTrue(time_start <= sample <= time_stop)
 
-        # id and time based filtering:
+        # identifier and time based filtering:
         index_and_time_filtered = chroma_analysis.filter_chromatogram(chromatogram, indices=indices,
                                                                       time_range=(time_start, time_stop))
         np_test.assert_array_equal(index_and_time_filtered.shape, [3, 3])

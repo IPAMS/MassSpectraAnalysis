@@ -12,13 +12,13 @@ def process_mzml(mzml_file_path, analysis_fct, indices, time_range, return_numpy
     The result value can be either a scalar or a vector of, mostly numeric,  values. Analysis functions have the
     following signature:
 
-    mz: np.ndarray, intens: np.ndarray, scan_time: tuple, id: int
+    mz: np.ndarray, intens: np.ndarray, scan_time: tuple, identifier: int
 
     with
       + mz, the m/z axis
       + intens, the intensities for individual m/z values
       + scan_time, a tuple with the acquisition / scan time of the spectrum and a unit identifier
-      + id, the running id of the spectrum
+      + identifier, the running identifier of the spectrum
 
 
     :param mzml_file_path: Path of the mzml file to process

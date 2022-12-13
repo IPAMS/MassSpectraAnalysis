@@ -27,10 +27,8 @@ class TestHDF5MSFiles(unittest.TestCase):
 		with ms_hdf5.Reader(hdf5_result_path) as hdf5_data, pymzml.run.Reader(self.mzml_droplet) as mzml_data:
 			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_data.get_spectrum_count())
 
-
-
 	def test_summed_mass_spectrum_calculation(self):
-		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [9, 10, 11, 19, 29])
 		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
 		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
 		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)

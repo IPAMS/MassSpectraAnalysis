@@ -21,7 +21,7 @@ def spectrum_total_sum(mz: np.ndarray, intens: np.ndarray, scan_time: float, ide
 def spectrum_intensity_chromatogram(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
     """
     Calculates an total intensity chromatogram sample for the given spectrum: Total intensity paired with scan time
-    and id of the spectrum
+    and identifier of the spectrum
 
     :param mz: Samples on m/z axis
     :param intens: Intensities for the individual m/z values
