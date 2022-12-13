@@ -53,7 +53,7 @@ def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index
         analysis_fct(
             spectrum_mzml.mz,
             spectrum_mzml.i,
-            spectrum_mzml.scan_time,
+            spectrum_mzml.scan_time[0],
             spectrum_mzml.ID)
     )
     running_index += 1

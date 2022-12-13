@@ -2,6 +2,7 @@ import unittest
 import os
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
+import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 
@@ -38,3 +39,10 @@ class TestHDF5MSFiles(unittest.TestCase):
 
 		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, range(100, 120), normalized=True)
 		plt.savefig('test/test_results/summed_mass_spec_range_ids_normalized_hdf5.pdf')
+
+	def test_chromatogram(self):
+		chromatogram = chroma_analysis.chromatogram_tic(self.hdf5_file_path)
+		np_test.assert_array_equal(chromatogram.shape, [177, 3])
+
+		chromatogram_file_path = os.path.join(self.test_result_path, 'test_chromatogram_hdf5')
+		chroma_analysis.save_chromatogram(chromatogram_file_path, chromatogram)

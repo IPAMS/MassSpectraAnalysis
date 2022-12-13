@@ -15,7 +15,7 @@ def process_file(file_path, analysis_fct=None, indices=None, time_range=None, re
         print("No analysis function supplied. Setting default.")
         analysis_fct = spec_tools.spectrum_total_sum
 
-    if ".hdf5" or ".h5" in file_path:
+    if ".hdf5" in file_path or ".h5" in file_path:
         data = ms_hdf5.process_hdf5(file_path, analysis_fct, indices, time_range, return_numpy)
         return data
     elif ".mzML" in file_path:

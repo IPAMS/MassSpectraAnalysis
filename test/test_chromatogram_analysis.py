@@ -17,6 +17,7 @@ class TestChromatogramAnalysis(unittest.TestCase):
 
     def test_chromatogram_filtering(self):
         chromatogram = chroma_analysis.chromatogram_tic(self.mzml_droplet)
+        np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
         # id based filtering:
         indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
