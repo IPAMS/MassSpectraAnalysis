@@ -15,14 +15,14 @@ def process_file(file_path, analysis_fct=None, indices=None, time_range=None, re
         print("No analysis function supplied. Setting default.")
         analysis_fct = spec_tools.spectrum_total_sum
 
-    if ".hdf5" in file_path:
+    if ".hdf5" or ".h5" in file_path:
         data = ms_hdf5.process_hdf5(file_path, analysis_fct, indices, time_range, return_numpy)
         return data
     elif ".mzML" in file_path:
         data = ms_mzml.process_mzml(file_path, analysis_fct, indices, time_range, return_numpy)
         return data
     else:
-        raise Exception("No appropriate file is supplied. .hdf5 or .mzML required.")
+        raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
 
 def save_spectra_hdf5(mzml_file_path, hdf5_file_path):
