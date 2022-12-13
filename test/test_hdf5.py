@@ -30,11 +30,10 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def test_hdf5_reader_edge_cases(self):
 		with ms_hdf5.Reader(self.hdf5_file_path) as hdf5_data:
 			with self.assertRaises(ValueError):
-				hdf5_data[5000]
+				data = hdf5_data[5000]
 
 			with self.assertRaises(KeyError):
-				hdf5_data[-1]
-
+				data = hdf5_data[-1]
 
 	def test_summed_mass_spectrum_calculation(self):
 		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [9, 10, 11, 19, 29])
