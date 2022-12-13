@@ -1,5 +1,5 @@
 """
-Low level mass spectra processing
+Collection of mass spectrum analysis functions
 """
 
 import numpy as np
