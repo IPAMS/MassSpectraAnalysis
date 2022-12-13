@@ -8,8 +8,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def chromatogram_tic(mzml_file_path):
-	return ms_proc.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensity_chromatogram)
+def chromatogram_tic(ms_data_file_path):
+	return ms_proc.process_file(ms_data_file_path, analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
 
 def save_chromatogram(chromatogram_file_path, chromatogram):
