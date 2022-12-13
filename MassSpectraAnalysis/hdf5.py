@@ -26,11 +26,8 @@ class Reader(object):
             raise StopIteration
 
     def __getitem__(self, index):
-        try:
-            if index > self.spectrum_count:
-                raise Exception("Requested index is out of range")
-        except Exception:
-            pass
+        if index > self.spectrum_count:
+            raise ValueError("Requested index is out of range")
 
         spectrum_dataset = self.file['spectra'][str(index)]
         return Spectrum(spectrum_dataset.attrs['id'], self.file['mz'], self.file['scan times'][index], spectrum_dataset)
