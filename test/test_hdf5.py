@@ -21,11 +21,28 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.hdf5_file_path = os.path.join('test', 'test_results', 'droplet_ms.hdf5')
 
 	def test_hdf5_writing_from_mzml(self):
-		hdf5_result_path = os.path.join(self.test_result_path, 'droplet_ms.hdf5')
-		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_result_path)
+		with pymzml.run.Reader(self.mzml_droplet) as mzml_data:
+			mzml_spectrum_count = mzml_data.get_spectrum_count()
+			mzml_test_spectrum = mzml_data[100]
 
-		with ms_hdf5.Reader(hdf5_result_path) as hdf5_data, pymzml.run.Reader(self.mzml_droplet) as mzml_data:
-			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_data.get_spectrum_count())
+		# test uncompressed hdf5:
+		hdf5_uncompressed_result_path = os.path.join(self.test_result_path, 'droplet_ms_uncompressed.h5')
+		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_uncompressed_result_path, compression=None)
+		with ms_hdf5.Reader(hdf5_uncompressed_result_path) as hdf5_data:
+			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
+
+		hdf5_gzip_result_path = os.path.join(self.test_result_path, 'droplet_ms_gzip.h5')
+		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_gzip_result_path, compression='gzip')
+		with ms_hdf5.Reader(hdf5_gzip_result_path) as hdf5_data:
+			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
+
+		hdf5_lzf_result_path = os.path.join(self.test_result_path, 'droplet_ms_lzf.h5')
+		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_lzf_result_path, compression='lzf')
+		with ms_hdf5.Reader(hdf5_lzf_result_path) as hdf5_data:
+			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
 
 	def test_hdf5_reader_edge_cases(self):
 		with ms_hdf5.Reader(self.hdf5_file_path) as hdf5_data:

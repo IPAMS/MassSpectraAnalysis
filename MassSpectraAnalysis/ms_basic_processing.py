@@ -25,7 +25,16 @@ def process_file(file_path, analysis_fct=None, indices=None, time_range=None, re
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
 
-def save_spectra_hdf5(mzml_file_path, hdf5_file_path):
+def save_spectra_hdf5(mzml_file_path, hdf5_file_path, compression='gzip'):
+    """
+
+    valid compression schemes: gzip, lzf, None
+
+    :param mzml_file_path:
+    :param hdf5_file_path:
+    :param compression:
+    :return:
+    """
     mz = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, indices=[1])[0]
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,
                            return_numpy=False)
@@ -39,7 +48,7 @@ def save_spectra_hdf5(mzml_file_path, hdf5_file_path):
         #h5f.create_dataset("intensity", data=intens, compression="gzip")
         spectra_group = h5f.create_group('spectra')
         for i, spectrum in enumerate(intens):
-            spectrum_dataset = spectra_group.create_dataset(str(i), data=spectrum)
+            spectrum_dataset = spectra_group.create_dataset(str(i), data=spectrum, compression=compression)
             spectrum_dataset.attrs['id'] = ids[i]
 
 
