@@ -53,7 +53,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 				data = hdf5_data[-1]
 
 	def test_summed_mass_spectrum_calculation(self):
-		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [9, 10, 11, 19, 29])
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [10, 11, 12, 20, 30])
 		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
 		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
 		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)

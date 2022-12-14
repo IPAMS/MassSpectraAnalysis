@@ -52,7 +52,7 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 	if type(input_data) is np.ndarray:
 		chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
 	elif type(input_data) is str:
-		chromatogram = ms_proc.process_file(input_data, indices=indices,
+		chromatogram = ms_proc.process_file(input_data, identifiers=indices,
 		                                    time_range=time_range, analysis_fct=analysis_fct)
 	else:
 		raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'

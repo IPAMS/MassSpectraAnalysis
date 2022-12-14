@@ -10,16 +10,16 @@ import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.mzml as ms_mzml
 
 
-def process_file(file_path, analysis_fct=None, indices=None, time_range=None, return_numpy=True):
+def process_file(file_path, analysis_fct=None, identifiers=None, time_range=None, return_numpy=True):
     if analysis_fct is None:
         print("No analysis function supplied. Setting default.")
         analysis_fct = spec_tools.spectrum_total_sum
 
     if ".hdf5" in file_path or ".h5" in file_path:
-        data = ms_hdf5.process_hdf5(file_path, analysis_fct, indices, time_range, return_numpy)
+        data = ms_hdf5.process_hdf5(file_path, analysis_fct, identifiers, time_range, return_numpy)
         return data
     elif ".mzML" in file_path:
-        data = ms_mzml.process_mzml(file_path, analysis_fct, indices, time_range, return_numpy)
+        data = ms_mzml.process_mzml(file_path, analysis_fct, identifiers, time_range, return_numpy)
         return data
     else:
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
@@ -35,7 +35,7 @@ def save_spectra_hdf5(mzml_file_path, hdf5_file_path, compression='gzip'):
     :param compression:
     :return:
     """
-    mz = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, indices=[1])[0]
+    mz = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,
                            return_numpy=False)
     scan_times = [sp[0] for sp in spectra]

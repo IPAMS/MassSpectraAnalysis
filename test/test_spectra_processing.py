@@ -48,7 +48,7 @@ class TestBasicMSProcessing(unittest.TestCase):
 
         indices = [1, 10, 20, 101]  # mzml file is 1 based indexed
         result = ms_processing.process_file(self.mzml_droplet_compressed,
-                                            indices=indices,
+                                            identifiers=indices,
                                             analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
         self.assertEqual(type(result), np.ndarray)
@@ -79,7 +79,7 @@ class TestBasicMSProcessing(unittest.TestCase):
         indices = [1, 10, 20, 21, 22, 100, 101, 102]  # mzml file is 1 based indexed
         result = ms_processing.process_file(self.mzml_droplet_compressed,
                                             time_range=(time_start, time_stop),
-                                            indices=indices,
+                                            identifiers=indices,
                                             analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
         np_test.assert_array_equal(result.shape, [4, 3])

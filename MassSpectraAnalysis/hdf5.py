@@ -45,17 +45,20 @@ class Reader(object):
         return self.spectrum_count
 
 
-def process_hdf5(hdf5_file_path, analysis_fct, indices, time_range, return_numpy):
+def process_hdf5(hdf5_file_path, analysis_fct, identifiers, time_range, return_numpy):
     result = []
     with Reader(hdf5_file_path) as hdf5_data:
         running_index = 0
-        if indices is None:
+        if identifiers is None:
             for spectrum_hdf in hdf5_data:
                 if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time[0] <= time_range[1]):
                     running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
         else:
-            for index in indices:
-                spectrum_hdf = hdf5_data[index]
+            for identifier in identifiers:
+                spectrum_hdf = hdf5_data[identifier-1]
+                if spectrum_hdf.identifier != identifier:
+                    raise ValueError('Identifier not found (Unexpected identifier scheme)')
+
                 if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time[0] <= time_range[1]):
                     running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
 

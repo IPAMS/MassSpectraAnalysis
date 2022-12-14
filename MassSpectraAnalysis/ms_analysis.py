@@ -14,9 +14,9 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids, figsize=(10, 5), nor
 
 
 def calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids):
-    mz = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, indices=[1])[0]
+    mz = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
     intensities = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities,
-                                             indices=selected_spectra_ids)
+                                             identifiers=selected_spectra_ids)
 
     summed_intensities = np.sum(intensities, axis=0)
     return {'mz': mz, 'intens': summed_intensities}

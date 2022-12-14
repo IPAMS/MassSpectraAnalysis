@@ -23,8 +23,8 @@ def process_mzml(mzml_file_path, analysis_fct, indices, time_range, return_numpy
 
     :param mzml_file_path: Path of the mzml file to process
     :param analysis_fct: An arbitrary analysis function which transforms a mass spectrum to a result value (see above)
-    :param indices: Optional array of spectrum indices to process. A subset of spectra can be selected for analysis by
-        specifying them with their indices. If None, all spectra in the mzml files are processed
+    :param indices: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
+        specifying them with their identifiers. If None, all spectra in the mzml files are processed
     :param time_range: Scan / Acquisition time range to process: Tuple with (start time, stop time)
     :return: Numpy array with the
     """
