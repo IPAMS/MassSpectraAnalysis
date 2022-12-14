@@ -7,6 +7,7 @@ import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
 import MassSpectraAnalysis.hdf5 as ms_hdf5
+import numpy as np
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 
@@ -72,9 +73,30 @@ class TestHDF5MSFiles(unittest.TestCase):
 		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, range(100, 120), normalized=True)
 		plt.savefig('test/test_results/summed_mass_spec_range_ids_normalized_hdf5.pdf')
 
-	def test_chromatogram(self):
+	def test_basic_chromatogram(self):
 		chromatogram = chroma_analysis.chromatogram_tic(self.hdf5_file_path)
 		np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
 		chromatogram_file_path = os.path.join(self.test_result_path, 'test_chromatogram_hdf5')
 		chroma_analysis.save_chromatogram(chromatogram_file_path, chromatogram)
+
+	def test_complex_chromatogram_filtering(self):
+		chromatogram = chroma_analysis.chromatogram_tic(self.hdf5_file_path)
+
+		def intens_range_function(min_intens, max_intens):
+			return lambda chroma_slice: min_intens <= chroma_slice[1] <= max_intens
+
+		def get_index(chromatogram):
+			return [int(index) for index in chromatogram[:, 2]]
+
+		high_intens = chroma_analysis.filter_chromatogram(chromatogram, filter_function=intens_range_function(6e5, 8e5))
+		chroma_analysis.histogram(high_intens, show_chromatogram=True)
+		plt.savefig(os.path.join(self.test_result_path, 'intensity_filtered_chromatogram_hdf5.pdf'))
+
+		high_intens_indices = get_index(high_intens)
+		ms_analysis.sum_mass_spectrum(self.hdf5_file_path, high_intens_indices)
+		plt.savefig(os.path.join(self.test_result_path, 'intensity_filtered_spectrum_hdf5.pdf'))
+
+		# check if summed intensity is in accordance with chromatogram
+		spectrum = ms_analysis.calculate_summed_mass_spectrum(self.hdf5_file_path, [high_intens_indices[5]])
+		self.assertAlmostEqual(high_intens[5, 1], np.sum(spectrum['intens']))
