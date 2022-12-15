@@ -90,7 +90,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 			return [int(index) for index in chromatogram[:, 2]]
 
 		high_intens = chroma_analysis.filter_chromatogram(chromatogram, filter_function=intens_range_function(6e5, 8e5))
-		chroma_analysis.histogram(high_intens, show_chromatogram=True)
+		chroma_analysis.plot_histogram(high_intens, show_chromatogram=True)
 		plt.savefig(os.path.join(self.test_result_path, 'intensity_filtered_chromatogram_hdf5.pdf'))
 
 		high_intens_indices = get_index(high_intens)

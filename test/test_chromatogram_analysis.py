@@ -72,47 +72,47 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
 
     def test_simple_intensity_histogram_from_mzml(self):
 
-        chroma_analysis.histogram(self.mzml_droplet,
-                                  title='Full Histogram from MZML')
+        chroma_analysis.plot_histogram(self.mzml_droplet,
+                                       title='Full Histogram from MZML')
         plt.savefig('test/test_results/full_histogram_mzml.pdf')
 
     def test_full_intensity_histogram_from_mzml(self):
 
-        chroma_analysis.histogram(self.mzml_droplet,
-                                  show_chromatogram=True,
-                                  title='Full Histogram from MZML with chromatography plot')
+        chroma_analysis.plot_histogram(self.mzml_droplet,
+                                       show_chromatogram=True,
+                                       title='Full Histogram from MZML with chromatography plot')
         plt.savefig('test/test_results/full_histogram_mzml_with_chromatography.pdf')
 
     def test_time_filtered_intensity_histogram_from_mzml(self):
 
-        chroma_analysis.histogram(self.mzml_droplet, time_range=(100, 200),
-                                  title='Time Range Filtered from MZML')
+        chroma_analysis.plot_histogram(self.mzml_droplet, time_range=(100, 200),
+                                       title='Time Range Filtered from MZML')
         plt.savefig('test/test_results/histogram_mzml_time_range_filtered.pdf')
 
     def test_simple_intensity_histogram_from_chromatogram(self):
 
         chromatogram = ms_processing.process_file(self.mzml_droplet,
                                                   analysis_fct=spec_tools.spectrum_intensity_chromatogram)
-        chroma_analysis.histogram(chromatogram,
-                                  title='Full Histogram from Chromatogram')
+        chroma_analysis.plot_histogram(chromatogram,
+                                       title='Full Histogram from Chromatogram')
         plt.savefig('test/test_results/full_histogram_chromatogram.pdf')
 
     def test_time_filtered_intensity_histogram_from_chromatogram(self):
 
         chromatogram = ms_processing.process_file(self.mzml_droplet,
                                                   analysis_fct=spec_tools.spectrum_intensity_chromatogram)
-        chroma_analysis.histogram(chromatogram, time_range=(100, 200),
-                                  show_chromatogram=True,
-                                  title='Time Filtered Histogram from Chromatogram')
+        chroma_analysis.plot_histogram(chromatogram, time_range=(100, 200),
+                                       show_chromatogram=True,
+                                       title='Time Filtered Histogram from Chromatogram')
         plt.savefig('test/test_results/histogram_chromatogram_time_range_filtered.pdf')
 
     def test_index_filtered_intensity_histogram_from_chromatogram(self):
 
         chromatogram = ms_processing.process_file(self.mzml_droplet,
                                                   analysis_fct=spec_tools.spectrum_intensity_chromatogram)
-        chroma_analysis.histogram(chromatogram, indices=(10, 20, 30, 40),
-                                  show_chromatogram=True,
-                                  title='Index Filtered Histogram from Chromatogram')
+        chroma_analysis.plot_histogram(chromatogram, indices=(10, 20, 30, 40),
+                                       show_chromatogram=True,
+                                       title='Index Filtered Histogram from Chromatogram')
         plt.savefig('test/test_results/histogram_chromatogram_index_filtered.pdf')
 
 
@@ -132,6 +132,14 @@ class TestEICChromatogramAnalysis(unittest.TestCase):
         np_test.assert_array_equal(chromatogram_high.shape, [177, 3])
 
         bins = np.linspace(0, 1e6, 200)
-        chroma_analysis.histogram([chromatogram_low, chromatogram_high], show_chromatogram=True,
-                                  title='EIC Chromatograms', bins=bins)
-        plt.savefig('test/test_results/histogram_eic_chromatograms.pdf')
+        chroma_analysis.plot_histogram([chromatogram_low, chromatogram_high], show_chromatogram=True,
+                                       title='EIC Chromatograms', bins=bins)
+        plt.savefig(os.path.join(self.test_result_path, 'eic_chromatograms_histograms.pdf'))
+
+        chroma_analysis.plot_chromatogram([chromatogram_low, chromatogram_high],
+                                          labels=['low', 'high'], title='EIC Chromatograms')
+        plt.savefig(os.path.join(self.test_result_path, 'eic_chromatograms_plot.pdf'))
+
+        chroma_analysis.plot_chromatogram([chromatogram_low, chromatogram_high], time_range=(200, 500),
+                                          labels=['low', 'high'], title='EIC Chromatograms')
+        plt.savefig(os.path.join(self.test_result_path, 'eic_chromatograms_plot_time_range.pdf'))

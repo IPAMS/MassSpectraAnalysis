@@ -56,9 +56,9 @@ def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_func
 	return chrom_filtered
 
 
-def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
-              indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
-              show_chromatogram=False, title=None):
+def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
+                   indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
+                   show_chromatogram=False, title=None):
 
 	if type(input_data) is not list:
 		input_data = [input_data]
@@ -76,7 +76,7 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 			chromatogram = ms_proc.process_file(dat, identifiers=indices,
 			                                    time_range=time_range, analysis_fct=analysis_fct)
 		else:
-			raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'
+			raise ValueError('Illegal input data type for MS plot_histogram. Input data can be an mzml file path or a'
 			                 'chromatographic data set.')
 
 		axs[0].hist(chromatogram[:, 1], bins=bins)
@@ -95,3 +95,40 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
 		fig.suptitle(title)
 
 	fig.tight_layout()
+
+
+def plot_chromatogram(input_data,
+                      figsize=(10, 5), plot_mode='lin', intensity_label='Total Intensity', labels=None, title=None,
+                      indices=None, time_range=None):
+	if type(input_data) is not list:
+		input_data = [input_data]
+
+	fig, ax = plt.subplots(1, 1, figsize=figsize)
+
+	if plot_mode == 'lin':
+		plot_fct = ax.plot
+	elif plot_mode == 'log':
+		plot_fct = ax.semilogy
+	else:
+		raise ValueError('Illegal plot mode, only lin and log are supported')
+
+	for i, dat in enumerate(input_data):
+		chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
+
+		if labels:
+			plot_fct(chromatogram[:, 0], chromatogram[:, 1], label=labels[i])
+		else:
+			plot_fct(chromatogram[:, 0], chromatogram[:, 1])
+
+	ax.set_ylabel(intensity_label)
+	ax.set_xlabel('Sample Time')
+
+	if labels:
+		ax.legend()
+
+	if title:
+		fig.suptitle(title)
+
+
+
+
