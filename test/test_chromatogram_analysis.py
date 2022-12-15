@@ -1,5 +1,7 @@
 import unittest
 import os
+
+import numpy as np
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
@@ -7,7 +9,7 @@ import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 
 
-class TestChromatogramAnalysis(unittest.TestCase):
+class TestTICChromatogramAnalysis(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -112,3 +114,24 @@ class TestChromatogramAnalysis(unittest.TestCase):
                                   show_chromatogram=True,
                                   title='Index Filtered Histogram from Chromatogram')
         plt.savefig('test/test_results/histogram_chromatogram_index_filtered.pdf')
+
+
+class TestEICChromatogramAnalysis(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        mzml_base_path = os.path.join('test', 'mzml_testfiles')
+        cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.test_result_path = os.path.join('test', 'test_results')
+
+    def test_eic_chromatogram_calculation(self):
+        chromatogram_low = chroma_analysis.chromatogram_extracted_ion_current(self.mzml_droplet, 2000, 2700)
+        np_test.assert_array_equal(chromatogram_low.shape, [177, 3])
+
+        chromatogram_high = chroma_analysis.chromatogram_extracted_ion_current(self.mzml_droplet, 2700, 3000)
+        np_test.assert_array_equal(chromatogram_high.shape, [177, 3])
+
+        bins = np.linspace(0, 1e6, 200)
+        chroma_analysis.histogram([chromatogram_low, chromatogram_high], show_chromatogram=True,
+                                  title='EIC Chromatograms', bins=bins)
+        plt.savefig('test/test_results/histogram_eic_chromatograms.pdf')

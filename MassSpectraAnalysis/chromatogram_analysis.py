@@ -12,6 +12,17 @@ def chromatogram_tic(ms_data_file_path):
 	return ms_proc.process_file(ms_data_file_path, analysis_fct=spec_tools.spectrum_intensity_chromatogram)
 
 
+def chromatogram_extracted_ion_current(ms_data_file_path, min_mz, max_mz):
+	mz = ms_proc.process_file(ms_data_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
+	index_min_mz = np.searchsorted(mz, min_mz)
+	index_max_mz = np.searchsorted(mz, max_mz)
+
+	def spectrum_eic_chromatogram(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+		return scan_time, np.sum(intens[index_min_mz:index_max_mz]), identifier
+
+	return ms_proc.process_file(ms_data_file_path, analysis_fct=spectrum_eic_chromatogram)
+
+
 def save_chromatogram(chromatogram_file_path, chromatogram):
 	np.save(chromatogram_file_path, chromatogram)
 
@@ -49,29 +60,38 @@ def histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Inte
               indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
               show_chromatogram=False, title=None):
 
-	if type(input_data) is np.ndarray:
-		chromatogram = filter_chromatogram(input_data, indices=indices, time_range=time_range)
-	elif type(input_data) is str:
-		chromatogram = ms_proc.process_file(input_data, identifiers=indices,
-		                                    time_range=time_range, analysis_fct=analysis_fct)
+	if type(input_data) is not list:
+		input_data = [input_data]
+
+	if show_chromatogram:
+		fig, axs = plt.subplots(2, 1, figsize=figsize)
 	else:
-		raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'
-		                 'chromatographic data set (scan time - value pairs in an array)')
+		fig, ax = plt.subplots(1, 1, figsize=figsize)
+		axs = [ax]
 
-	plt.figure(figsize=figsize)
+	for dat in input_data:
+		if type(dat) is np.ndarray:
+			chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
+		elif type(dat) is str:
+			chromatogram = ms_proc.process_file(dat, identifiers=indices,
+			                                    time_range=time_range, analysis_fct=analysis_fct)
+		else:
+			raise ValueError('Illegal input data type for MS histogram. Input data can be an mzml file path or a'
+			                 'chromatographic data set.')
+
+		axs[0].hist(chromatogram[:, 1], bins=bins)
+
+		if show_chromatogram:
+			axs[1].plot(chromatogram[:, 0], chromatogram[:, 1])
+
+	axs[0].set_xlabel(intensity_label)
+	axs[0].set_ylabel('Frequency')
+
 	if show_chromatogram:
-		plt.subplot(2, 1, 1)
-
-	plt.hist(chromatogram[:, 1], bins=bins)
-	plt.xlabel(intensity_label)
-	plt.ylabel('Frequency')
-
-	if show_chromatogram:
-		plt.subplot(2, 1, 2)
-		plt.plot(chromatogram[:, 0], chromatogram[:, 1])
-		plt.ylabel(intensity_label)
-		plt.xlabel('Sample Time')
+		axs[1].set_ylabel(intensity_label)
+		axs[1].set_xlabel('Sample Time')
 
 	if title:
-		plt.suptitle(title)
-	plt.tight_layout()
+		fig.suptitle(title)
+
+	fig.tight_layout()
