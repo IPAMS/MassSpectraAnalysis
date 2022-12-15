@@ -51,7 +51,7 @@ def process_hdf5(hdf5_file_path, analysis_fct, identifiers, time_range, return_n
         running_index = 0
         if identifiers is None:
             for spectrum_hdf in hdf5_data:
-                if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time[0] <= time_range[1]):
+                if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time <= time_range[1]):
                     running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
         else:
             for identifier in identifiers:
@@ -59,7 +59,7 @@ def process_hdf5(hdf5_file_path, analysis_fct, identifiers, time_range, return_n
                 if spectrum_hdf.identifier != identifier:
                     raise ValueError('Identifier not found (Unexpected identifier scheme)')
 
-                if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time[0] <= time_range[1]):
+                if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time <= time_range[1]):
                     running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
 
     if return_numpy:

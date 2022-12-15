@@ -10,7 +10,7 @@ class TestBasicMSProcessing(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        mzml_base_path = os.path.join('test', 'mzml_testfiles')
+        mzml_base_path = os.path.join('test', 'test_data_files')
 
         cls.mzml_droplet_uncompressed = os.path.join(mzml_base_path,
                                                      '11092022_ACNH2O_5050_PI10001.mzML')
