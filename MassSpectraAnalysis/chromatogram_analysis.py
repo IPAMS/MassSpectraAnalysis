@@ -56,7 +56,7 @@ def filter_chromatogram(chromatogram, indices=None, time_range=None, filter_func
 	return chrom_filtered
 
 
-def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity',
+def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity', labels=None,
                    indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
                    show_chromatogram=False, title=None):
 
@@ -69,7 +69,7 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 		fig, ax = plt.subplots(1, 1, figsize=figsize)
 		axs = [ax]
 
-	for dat in input_data:
+	for i, dat in enumerate(input_data):
 		if type(dat) is np.ndarray:
 			chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
 		elif type(dat) is str:
@@ -79,10 +79,15 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 			raise ValueError('Illegal input data type for MS plot_histogram. Input data can be an mzml file path or a'
 			                 'chromatographic data set.')
 
-		axs[0].hist(chromatogram[:, 1], bins=bins)
+		if labels:
+			label = labels[i]
+		else:
+			label = None
+
+		axs[0].hist(chromatogram[:, 1], bins=bins, label=label)
 
 		if show_chromatogram:
-			axs[1].plot(chromatogram[:, 0], chromatogram[:, 1])
+			axs[1].plot(chromatogram[:, 0], chromatogram[:, 1], label=label)
 
 	axs[0].set_xlabel(intensity_label)
 	axs[0].set_ylabel('Frequency')
@@ -90,6 +95,9 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 	if show_chromatogram:
 		axs[1].set_ylabel(intensity_label)
 		axs[1].set_xlabel('Sample Time')
+
+	if labels:
+		axs[0].legend()
 
 	if title:
 		fig.suptitle(title)
@@ -116,9 +124,11 @@ def plot_chromatogram(input_data,
 		chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
 
 		if labels:
-			plot_fct(chromatogram[:, 0], chromatogram[:, 1], label=labels[i])
+			label = labels[i]
 		else:
-			plot_fct(chromatogram[:, 0], chromatogram[:, 1])
+			label = None
+
+		plot_fct(chromatogram[:, 0], chromatogram[:, 1], label=label)
 
 	ax.set_ylabel(intensity_label)
 	ax.set_xlabel('Sample Time')
