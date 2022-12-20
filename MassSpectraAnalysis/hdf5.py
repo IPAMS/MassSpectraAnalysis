@@ -46,6 +46,20 @@ class Reader(object):
 
 
 def process_hdf5(hdf5_file_path, analysis_fct, identifiers, time_range, return_numpy):
+    """
+    Processes spectra in a MassSpectraAnalysis styled HDF5 file with an arbitrary analysis function
+
+    (see docstring of MassSpectraAnalysis.ms_basic_processing.process_file for details of MS analysis functions)
+
+    :param mzml_file_path: Path of the HDF5 file to process
+    :param analysis_fct: An arbitrary analysis function which transforms a mass spectrum to a result value (see above)
+    :param indices: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
+        specifying them with their identifiers. If None, all spectra in the mzml files are processed
+    :param time_range: Optional Acan / Acquisition time range to process: Tuple with (start time, stop time)
+    :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
+        with the result data is returned
+    :return: Numpy array or list with result data
+    """
     result = []
     with Reader(hdf5_file_path) as hdf5_data:
         running_index = 0

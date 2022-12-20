@@ -10,7 +10,33 @@ import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.mzml as ms_mzml
 
 
-def process_file(file_path, analysis_fct=None, identifiers=None, time_range=None, return_numpy=True):
+def process_file(file_path: str, analysis_fct=None, identifiers=None, time_range=None, return_numpy=True):
+    """
+    Processes mass spectra from in a file with mass spectrometric data (MZML or MassSpectraAnalysis styled HDF5 files)
+    with an arbitrary analysis function.
+
+    Spectrum analysis functions are functions which take a mass spectrum and transforms the spectrum into a result value.
+    The result value can be either a scalar or a vector of, mostly numeric, values. Analysis functions have the
+    following signature:
+
+    mz: np.ndarray, intens: np.ndarray, scan_time: tuple, identifier: int
+
+    with
+
+      + mz, the m/z axis
+      + intens, the intensities for individual m/z values
+      + scan_time, a tuple with the acquisition / scan time of the spectrum and a unit identifier
+      + identifier, the running identifier of the spectrum
+
+    :param file_path: Path of the MS data file to process
+    :param analysis_fct: An analysis function, transforming an individual mass spectrum to a result data set
+    :param indices: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
+        specifying them with their identifiers. If None, all spectra in the mzml files are processed
+    :param time_range: Optional Acan / Acquisition time range to process: Tuple with (start time, stop time)
+    :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
+        with the result data is returned
+    :return: Numpy array or list with result data
+    """
     if analysis_fct is None:
         print("No analysis function supplied. Setting default.")
         analysis_fct = spec_tools.spectrum_total_sum
@@ -25,15 +51,15 @@ def process_file(file_path, analysis_fct=None, identifiers=None, time_range=None
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
 
-def save_spectra_hdf5(mzml_file_path, hdf5_file_path, compression='gzip'):
+def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression='gzip'):
     """
+    Saves the content of an mzml file in a HDF5 file (in "MassSpectraAnalysis" format).
 
-    valid compression schemes: gzip, lzf, None
+    Valid compression schemes are: 'gzip‘, ‘lzf‘ or ``None``.
 
-    :param mzml_file_path:
-    :param hdf5_file_path:
-    :param compression:
-    :return:
+    :param mzml_file_path: Path of the original MZML file
+    :param hdf5_file_path: Path of the HDF5 to write the contents to
+    :param compression: Compression scheme identifier, if ``None`` no compression is used
     """
     mz = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,

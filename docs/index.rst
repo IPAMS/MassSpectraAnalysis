@@ -39,6 +39,7 @@ Table of Contents
     :caption: Users Guide:
 
     users_guide/file_io
+    users_guide/data_analysis_visualization
 
 .. toctree::
     :maxdepth: 1

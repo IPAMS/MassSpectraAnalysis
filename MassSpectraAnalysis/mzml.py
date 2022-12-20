@@ -8,25 +8,16 @@ def process_mzml(mzml_file_path, analysis_fct, indices, time_range, return_numpy
     """
     Processes spectra in a mzml file with an arbitrary analysis function
 
-    Spectrum analysis functions are functions which take a mass spectrum and transforms the spectrum into a result value.
-    The result value can be either a scalar or a vector of, mostly numeric,  values. Analysis functions have the
-    following signature:
-
-    mz: np.ndarray, intens: np.ndarray, scan_time: tuple, identifier: int
-
-    with
-      + mz, the m/z axis
-      + intens, the intensities for individual m/z values
-      + scan_time, a tuple with the acquisition / scan time of the spectrum and a unit identifier
-      + identifier, the running identifier of the spectrum
-
+    (see docstring of MassSpectraAnalysis.ms_basic_processing.process_file for details of MS analysis functions)
 
     :param mzml_file_path: Path of the mzml file to process
     :param analysis_fct: An arbitrary analysis function which transforms a mass spectrum to a result value (see above)
     :param indices: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
         specifying them with their identifiers. If None, all spectra in the mzml files are processed
-    :param time_range: Scan / Acquisition time range to process: Tuple with (start time, stop time)
-    :return: Numpy array with the
+    :param time_range: Optional Acan / Acquisition time range to process: Tuple with (start time, stop time)
+    :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
+        with the result data is returned
+    :return: Numpy array or list with result data
     """
     result = []
     with pymzml.run.Reader(mzml_file_path) as mzml_data:
