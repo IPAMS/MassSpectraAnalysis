@@ -68,7 +68,7 @@ Chromatograms can be filtered by selecting samples by their sample index. Given 
 Filtering by time range
 .......................
 
-A scan time range can be selected from a chromatogram by passing a tuple of a start and a stop time as `time_range` parameter to :py:func:`.filter_chromatogram`: 
+A scan time range can be selected from a chromatogram by passing a tuple of a start and a stop time as `time_range` parameter to :py:func:`.filter_chromatogram`:
 
 .. code-block:: python 
 
@@ -101,9 +101,22 @@ the application of the function is similar to the index and scan time range base
 Saving and Loading of Chromatogram Data
 ---------------------------------------
 
-------------------------------
-Visualization of Chromatograms
-------------------------------
+Since the calculation and filtering of chromatograms can take significant times if the processed data set is large, chromatograms can be stored to disk and loaded back from disk in a simple way. The function :py:func:`.save_chromatogram` is used to save a chromatogram to disk, it takes the name of the file to save the chromatogram to as first argument and the chromatogram to save as second argument. To restore a chromatogram from disk, :py:func:`.load_chromatogram` requires only the file name of the chromatogram to restore: 
+
+.. code-block:: python 
+
+    # save a chromatogram: 
+    MassSpectraAnalysis.save_chromatogram('tic_chromatogram', chromatogram)
+
+    # read the chromatogram back from disk:
+    chroma_read_back = MassSpectraAnalysis.load_chromatogram('tic_chromatogram')
+
+
+
+-------------------------
+Plotting of Chromatograms
+-------------------------
+
 
 -----------------------
 Chromatogram Histograms
