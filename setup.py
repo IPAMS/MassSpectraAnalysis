@@ -11,7 +11,7 @@ setuptools.setup(
     description="Analysis / Visualization of Mass Spectra",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="http://team.ipams.uni-wuppertal.de/PTC/MassSpectraAnalysis.git",
+    url="http://team.ipams.uni-wuppertal.de/PTC/MassSpectraAnalysis",
     packages=['MassSpectraAnalysis'],
     #scripts=['bin/orthogonal_regression.py'],
     classifiers=[
@@ -19,6 +19,6 @@ setuptools.setup(
         "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
         "Operating System :: OS Independent",
     ],
-    python_requires='>=3.6',
-    install_requires=['pymzml', 'numpy', 'matplotlib']
+    python_requires='>=3.8',
+    install_requires=['pymzml', 'numpy', 'matplotlib', 'h5py']
 )
