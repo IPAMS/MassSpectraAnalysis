@@ -20,8 +20,8 @@ The current main features are:
 
     * Import of mass spectra in `MZML <https://en.wikipedia.org/wiki/Mass_spectrometry_data_format#mzML>`_ format and a custom HDF5 format
     * Transformation of MZML data to HDF5 formatted data
-    * Calculation of summed spectra
-    * Calculation of chromatograms and signal intensity distributions from spectra
+    * Calculation and plotting of summed spectra
+    * Calculation and plotting of chromatograms and signal intensity distributions from spectra
 
 -----------------
 Table of Contents

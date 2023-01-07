@@ -1,8 +1,8 @@
 .. _users_guide-data_analysis_visualization:
 
-=====================================
-Analysis and Visualization of MS Data
-=====================================
+=======================================================
+Analysis and Visualization of MS Data and Chromatograms
+=======================================================
 
 
 
