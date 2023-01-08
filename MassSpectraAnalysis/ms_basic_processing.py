@@ -8,9 +8,10 @@ import h5py
 import MassSpectraAnalysis.hdf5 as ms_hdf5
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.mzml as ms_mzml
+from typing import Optional, Callable, Iterable
 
-
-def process_file(file_path: str, analysis_fct=None, identifiers=None, time_range=None, return_numpy=True):
+def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
+                 time_range: Optional[tuple]=None, return_numpy: bool=True) -> np.ndarray:
     """
     Processes mass spectra from in a file with mass spectrometric data (MZML or MassSpectraAnalysis styled HDF5 files)
     with an arbitrary analysis function.
@@ -30,9 +31,9 @@ def process_file(file_path: str, analysis_fct=None, identifiers=None, time_range
 
     :param file_path: Path of the MS data file to process
     :param analysis_fct: An analysis function, transforming an individual mass spectrum to a result data set
-    :param indices: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
+    :param itentifiers: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
         specifying them with their identifiers. If None, all spectra in the mzml files are processed
-    :param time_range: Optional Acan / Acquisition time range to process: Tuple with (start time, stop time)
+    :param time_range: Optional Acquisition time range to process: Tuple with (start time, stop time)
     :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
         with the result data is returned
     :return: Numpy array or list with result data
@@ -51,7 +52,7 @@ def process_file(file_path: str, analysis_fct=None, identifiers=None, time_range
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
 
-def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression='gzip'):
+def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Optional[str]='gzip'):
     """
     Saves the content of an mzml file in a HDF5 file (in "MassSpectraAnalysis" format).
 

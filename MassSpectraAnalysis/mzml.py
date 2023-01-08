@@ -2,9 +2,11 @@
 import pymzml
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import numpy as np
+from typing import Optional, Callable, Iterable, Union
 
 
-def process_mzml(mzml_file_path, analysis_fct, indices, time_range, return_numpy):
+def process_mzml(mzml_file_path: str, analysis_fct: Optional[Callable], indices: Optional[Iterable],
+                 time_range: Optional[tuple], return_numpy: bool) -> Union[list, np.ndarray]:
     """
     Processes spectra in a mzml file with an arbitrary analysis function
 
