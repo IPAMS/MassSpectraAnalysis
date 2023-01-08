@@ -18,12 +18,6 @@ The ``ms_analysis`` python module provides high level interfaces to analyze MS d
     :undoc-members:
 
 
-The ``spectrum_tools`` provide a collection of spectrum analysis functions.
-
-.. automodule:: MassSpectraAnalysis.spectrum_tools
-    :members:
-    :undoc-members:
-
 ----------------------------
 Chromatogram Analysis Module
 ----------------------------
