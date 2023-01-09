@@ -1,26 +1,7 @@
 import h5py
 import numpy as np
+from MassSpectraAnalysis.data_types import Spectrum
 from typing import Union, Callable, Iterable, Optional
-
-
-class Spectrum:
-    """
-    Simple mass spectrum class
-    """
-
-    def __init__(self, identifier: Union[str, int], mz: np.ndarray, scan_time: float, intensity: np.ndarray):
-        """
-        Default constructor
-
-        :param identifier: Identifier of the spectrum
-        :param mz: m/z vector of the spectrum
-        :param scan_time: Scan time of the spectrum
-        :param intensity: Intensity vector of the Spectrum
-        """
-        self.identifier = identifier
-        self.mz = mz
-        self.scan_time = scan_time
-        self.intensity = intensity
 
 
 class Reader(object):
