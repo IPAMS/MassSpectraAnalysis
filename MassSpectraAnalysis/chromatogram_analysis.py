@@ -210,7 +210,7 @@ def plot_chromatogram(input_data,
 	elif plot_mode == 'log':
 		plot_fct = ax.semilogy
 	else:
-		raise ValueError('Illegal plot mode, only lin and log are supported')
+		raise ValueError('Illegal plot plot_mode, only lin and log are supported')
 
 	for i, dat in enumerate(input_data):
 		chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)

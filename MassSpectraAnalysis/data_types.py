@@ -35,7 +35,7 @@ def construct_spectrum_object_from_spectrum(mz: np.ndarray, intens: np.ndarray, 
     :param identifier: Identifier (ID) of the spectrum
     :return: Spectrum object
     """
-    return Spectrum(identifier, mz, scan_time, intens)
+    return Spectrum(identifier, np.array(mz), scan_time, np.array(intens))
 
 
 class Measurement:
@@ -48,8 +48,8 @@ class Measurement:
         if data_file_path:
             if data_file_path.endswith(".hdf5") or data_file_path.endswith(".h5"):
                 self.spectra = ms_hdf5.process_hdf5(data_file_path, construct_spectrum_object_from_spectrum, None, None, False)
-            elif data_file_path.endswith(".mzml"):
-                pass
+            elif data_file_path.endswith(".mzml") or data_file_path.endswith(".mzML"):
+                self.spectra = ms_mzml.process_mzml(data_file_path, construct_spectrum_object_from_spectrum, None, None, False)
             else:
                 raise ValueError('Data File Type is not supported')
         elif spectra:
@@ -77,8 +77,6 @@ class Measurement:
             return Measurement(None, spectra=spectra)
         else:
             raise TypeError('Invalid argument type: {}'.format(type(index)))
-
-
 
     def get_index_from_scan_time(self, scan_time):
         index = np.searchsorted(self.scan_times, scan_time)
