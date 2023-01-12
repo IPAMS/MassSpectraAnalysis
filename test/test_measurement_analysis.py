@@ -47,6 +47,11 @@ class TestMeasurementAnalysis(unittest.TestCase):
 			                                         export_fn=os.path.join(self.test_result_path,
 			                                                                'measurement_mass_spectrum_1_4.pdf'))
 
+		with self.assertRaises(ValueError):
+			analysis_experimental.plot_mass_spectrum(((measurement_2,'measurement 2'),), mode='matplotlib',
+			                                         export_fn=os.path.join(self.test_result_path,
+			                                                                'measurement_mass_spectrum_1_5.pdf'))
+
 
 		data_to_plot_2 = (
 			(measurement_1, 'measurement 1'),

@@ -14,8 +14,10 @@ from MassSpectraAnalysis.spectrum_tools import spectrum_total_sum
 
 export_dpi=150
 
-def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum, ylabel='total ion current',
-                      plot_mode='matplotlib', title='Chromatogram', export_fn=None):
+def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum,
+                      xlabel = 'time (s)', ylabel='total ion current',
+                      plot_mode='matplotlib', title='Chromatogram',
+                      figsize=(12, 6), export_fn=None):
 
     if time_range != 'all':
         range_indices = (meas.get_spectrum_index(time_range[0]), meas.get_spectrum_index(time_range[1]))
@@ -28,9 +30,9 @@ def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum, y
 
     if plot_mode == 'matplotlib':
 
-        plt.figure(figsize=(12, 6))
+        plt.figure(figsize=figsize)
         plt.plot(meas.scan_times[range_indices[0]:range_indices[1]], chromatogram_values)
-        plt.xlabel('time (min)')
+        plt.xlabel(xlabel)
         plt.ylabel(ylabel)
         plt.title(title)
         if export_fn:
@@ -50,7 +52,7 @@ def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum, y
             title=title, width=1000, height=600)
 
         chrom_plot.update_layout(
-            xaxis_title="time (min)",
+            xaxis_title=xlabel,
             yaxis_title=ylabel
         )
 
