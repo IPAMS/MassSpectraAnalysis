@@ -18,12 +18,13 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def setUpClass(cls):
 		test_input_base_path = os.path.join('test', 'test_data_files')
 		cls.mzml_droplet = os.path.join(test_input_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+		cls.bruker_mzml = os.path.join(test_input_base_path, 'bruker_test_file_11162022_ACNH2O_PI10006.mzML')
 		cls.test_result_path = os.path.join('test', 'test_results')
 		cls.generated_hdf5_gzip_file_path = os.path.join('test', 'test_results', 'droplet_ms_gzip.h5')
 		cls.generated_hdf5_lzf_file_path = os.path.join('test', 'test_results', 'droplet_ms_lzf.h5')
 		cls.hdf5_file_path = os.path.join(test_input_base_path, '11092022_ACNH2O_5050_PI10001.h5')
 
-	def test_hdf5_writing_from_mzml(self):
+	def test_hdf5_writing_from_proteowizard_mzml(self):
 		with pymzml.run.Reader(self.mzml_droplet) as mzml_data:
 			mzml_spectrum_count = mzml_data.get_spectrum_count()
 			mzml_test_spectrum = mzml_data[100]
@@ -46,6 +47,13 @@ class TestHDF5MSFiles(unittest.TestCase):
 		with ms_hdf5.Reader(hdf5_lzf_result_path) as hdf5_data:
 			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
 			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
+
+	def test_hdf5_writing_from_bruker_mzml(self):
+		hdf5_bruker_result_path = os.path.join(self.test_result_path, 'bruker_ms.h5')
+		ms_processing.save_spectra_hdf5(self.bruker_mzml, hdf5_bruker_result_path, compression='gzip')
+		#with ms_hdf5.Reader(hdf5_lzf_result_path) as hdf5_data:
+		#	self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+		#	np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
 
 	def test_hdf5_reader_edge_cases(self):
 		with ms_hdf5.Reader(self.generated_hdf5_gzip_file_path) as hdf5_data:
