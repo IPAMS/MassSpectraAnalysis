@@ -60,7 +60,7 @@ def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum,
 
 
 def plot_mass_spectrum(measurements_to_plot, mz_range='all', plot_mode='matplotlib', mode='sum',
-                       title='Summed Mass Spectrum', export_fn=None, normalized=False):
+                       title='Summed Mass Spectrum', figsize=(12, 5), export_fn=None, normalized=False):
     measurements_mz = []
     measurements_intensities_to_plot = []
     number_of_measurements = len(measurements_to_plot)
@@ -103,7 +103,7 @@ def plot_mass_spectrum(measurements_to_plot, mz_range='all', plot_mode='matplotl
 
     if plot_mode == 'matplotlib':
 
-        plt.figure(figsize=(12, 5))
+        plt.figure(figsize=figsize)
 
         for i in range(number_of_measurements):
             plt.plot(measurements_mz[i], measurements_intensities_to_plot[i], label=measurements_to_plot[i][1])
