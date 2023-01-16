@@ -89,4 +89,4 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
             spectrum_group.attrs['id'] = ids[i]
             intensity_dataset = spectrum_group.create_dataset('intensity', data=intens[i], compression=compression)
             if not uniform_spectra:
-                mz_dataset = spectra_group.create_dataset('mz', data=mz[i], compression=compression)
+                mz_dataset = spectrum_group.create_dataset('mz', data=mzs[i], compression=compression)

@@ -49,13 +49,19 @@ class TestHDF5MSFiles(unittest.TestCase):
 			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
 			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
 
-	#def test_hdf5_writing_from_bruker_mzml(self):
-	#	hdf5_bruker_result_path = os.path.join(self.test_result_path, 'bruker_ms.h5')
-		#ms_processing.save_spectra_hdf5(self.bruker_mzml, hdf5_bruker_result_path, compression='gzip')
+	def test_hdf5_writing_from_bruker_mzml(self):
+		with pymzml.run.Reader(self.bruker_mzml) as mzml_data:
+			mzml_spectrum_count = mzml_data.get_spectrum_count()
+			mzml_test_spectrum = mzml_data[20]
 
-		#with ms_hdf5.Reader(hdf5_lzf_result_path) as hdf5_data:
-		#	self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
-		#	np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
+		hdf5_bruker_result_path = os.path.join(self.test_result_path, 'bruker_ms.h5')
+		ms_processing.save_spectra_hdf5(self.bruker_mzml, hdf5_bruker_result_path, compression='gzip')
+
+		with ms_hdf5.Reader(hdf5_bruker_result_path) as hdf5_data:
+			self.assertEqual(hdf5_data.uniform_spectra_file, False)
+			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+			np_test.assert_array_equal(hdf5_data[19].intensity, mzml_test_spectrum.i)
+			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)
 
 	def test_hdf5_reader_edge_cases(self):
 		with ms_hdf5.Reader(self.generated_hdf5_gzip_file_path) as hdf5_data:
