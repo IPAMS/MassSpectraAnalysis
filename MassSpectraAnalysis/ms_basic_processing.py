@@ -62,21 +62,31 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
     :param hdf5_file_path: Path of the HDF5 to write the contents to
     :param compression: Compression scheme identifier, if ``None`` no compression is used
     """
-    mz = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,
                            return_numpy=False)
     scan_times = [sp[0] for sp in spectra]
     ids = [sp[1] for sp in spectra]
     intens = [sp[2] for sp in spectra]
+    mzs = [sp[3] for sp in spectra]
+    spectrum_lengths = np.unique([len(mz) for mz in mzs])
+
+    # assume that if all spectra have the same length, their mz vector is also the same
+    uniform_spectra = len(spectrum_lengths) == 1
 
     with h5py.File(hdf5_file_path, "w") as h5f:
-        h5f.create_dataset('mz', data=mz)
+        if uniform_spectra:
+            h5f.attrs['uniform_spectra'] = True
+            mz = mzs[0]
+            h5f.create_dataset('mz', data=mz)
+        else:
+            h5f.attrs['uniform_spectra'] = False
+
         h5f.create_dataset("scan times", data=scan_times)
         #h5f.create_dataset("intensity", data=intens, compression="gzip")
         spectra_group = h5f.create_group('spectra')
-        for i, spectrum in enumerate(intens):
-            spectrum_dataset = spectra_group.create_dataset(str(i), data=spectrum, compression=compression)
-            spectrum_dataset.attrs['id'] = ids[i]
-
-
-
+        for i in range(len(intens)):
+            spectrum_group = spectra_group.create_group(str(i))
+            spectrum_group.attrs['id'] = ids[i]
+            intensity_dataset = spectrum_group.create_dataset('intensity', data=intens[i], compression=compression)
+            if not uniform_spectra:
+                mz_dataset = spectra_group.create_dataset('mz', data=mz[i], compression=compression)
