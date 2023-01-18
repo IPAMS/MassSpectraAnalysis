@@ -1,8 +1,26 @@
 """
-Collection of mass spectrum analysis functions
+Collection of mass spectrum analysis and similar mass spectrum related functions
 """
 import numpy as np
+from functools import reduce
+from typing import List
 
+# mass spectrum transformation functions:
+
+def fill_zero_samples():
+    pass
+
+def union_mz(spectra_mz: List[np.ndarray]) -> np.ndarray:
+    """
+    Calculates the union of a list of m/z vectors primarily to get the full m/z vector for a list of mass
+    spectra with zero samples stripped out
+
+    :param spectra_mz: List of m/z vectors (numpy arrays)
+    :return: Numpy array with the union of the m/z vectors
+    """
+    return reduce(np.union1d, (spectra_mz))
+
+# mass spectrum analysis functions:
 
 def spectrum_total_sum(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> float:
     """

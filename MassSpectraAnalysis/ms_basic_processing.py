@@ -51,6 +51,9 @@ def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifi
     else:
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
+def file_structure(file_path: str):
+    pass
+
 
 def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Optional[str]='gzip'):
     """

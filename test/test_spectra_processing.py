@@ -86,3 +86,19 @@ class TestBasicMSProcessing(unittest.TestCase):
 
         for sample in result[:, 0]:
             self.assertTrue(time_start <= sample <= time_stop)
+
+class TestSpectrumTools(unittest.TestCase):
+
+    def test_unique_mz_calculation(self):
+        spectra_mz = [
+            np.array([1.0, 2.0, 5.0, 6.0, 10.0]),
+            np.array([1.0, 3.0, 5.0, 8.0, 11.0, 15.0]),
+            np.array([4.0, 7.0, 9.0]),
+            np.array([10.0, 11.0, 12.0, 13.0, 14.0])
+        ]
+
+        mz_unique_result = spec_tools.union_mz(spectra_mz)
+
+        expected_result = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0,
+                                    10.0, 11.0, 12.0, 13.0, 14.0, 15.0])
+        np.testing.assert_array_equal(mz_unique_result, expected_result)
