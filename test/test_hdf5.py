@@ -8,6 +8,7 @@ import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
 import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy as np
+import matplotlib.pyplot as plt
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 
@@ -37,6 +38,15 @@ class TestHDF5MSFiles(unittest.TestCase):
 			self.assertEqual(hdf5_data.uniform_spectra_file, True)
 			np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
 
+			union_mz = hdf5_data.union_mz()
+			union_mz_diff = np.diff(union_mz)
+
+			plt.plot(union_mz_diff)
+			plt.xlabel('sample')
+			plt.ylabel('m/z diff.')
+			plt.savefig(os.path.join(self.test_result_path, 'union_mz_diff_proteo.png'), dpi=150)
+
+
 		hdf5_gzip_result_path = os.path.join(self.test_result_path, 'droplet_ms_gzip.h5')
 		ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_gzip_result_path, compression='gzip')
 		with ms_hdf5.Reader(hdf5_gzip_result_path) as hdf5_data:
@@ -60,8 +70,19 @@ class TestHDF5MSFiles(unittest.TestCase):
 		with ms_hdf5.Reader(hdf5_bruker_result_path) as hdf5_data:
 			self.assertEqual(hdf5_data.uniform_spectra_file, False)
 			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
+			self.assertEqual(len(hdf5_data.union_mz()), 376918)
+			union_mz = hdf5_data.union_mz()
+			union_mz_diff = np.diff(union_mz)
+			plt.figure(figsize=(12, 6))
+			plt.plot(union_mz_diff)
+			plt.xlabel('sample')
+			plt.ylabel('m/z diff.')
+			plt.savefig(os.path.join(self.test_result_path,'union_mz_diff.png'),dpi=150)
+
 			np_test.assert_array_equal(hdf5_data[19].intensity, mzml_test_spectrum.i)
 			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)
+
+
 
 	def test_hdf5_reader_edge_cases(self):
 		with ms_hdf5.Reader(self.generated_hdf5_gzip_file_path) as hdf5_data:

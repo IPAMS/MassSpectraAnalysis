@@ -29,7 +29,7 @@ def chromatogram_extracted_ion_current(ms_data_file_path: str, min_mz: float, ma
 	:param max_mz: Maximum m/z value of the m/z range to consider
 	:return: A calculated EIC chromatogram (as numpy array)
 	"""
-	uniform_file, mz = ms_proc.file_structure(ms_data_file_path)
+	# uniform_file, mz = ms_proc.file_structure(ms_data_file_path)
 	mz = ms_proc.process_file(ms_data_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
 	index_min_mz = np.searchsorted(mz, min_mz)
 	index_max_mz = np.searchsorted(mz, max_mz)

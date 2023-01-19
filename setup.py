@@ -20,5 +20,5 @@ setuptools.setup(
         "Operating System :: OS Independent",
     ],
     python_requires='>=3.8',
-    install_requires=['pymzml', 'numpy', 'matplotlib', 'h5py', 'pandas', 'plotly']
+    install_requires=['pymzml', 'numpy', 'matplotlib', 'h5py', 'pandas', 'plotly', 'sortednp']
 )

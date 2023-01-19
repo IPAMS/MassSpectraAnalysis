@@ -10,6 +10,7 @@ import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.mzml as ms_mzml
 from typing import Optional, Callable, Iterable
 
+
 def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
                  time_range: Optional[tuple]=None, return_numpy: bool=True) -> np.ndarray:
     """
@@ -52,8 +53,9 @@ def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifi
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
 def file_structure(file_path: str):
+     # Todo: Implement method which interprets the structure and the m/z vector of a given data file
+     # uniform_file, mz = ms_proc.file_structure(ms_data_file_path)
     pass
-
 
 def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Optional[str]='gzip'):
     """
@@ -83,6 +85,9 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
             h5f.create_dataset('mz', data=mz)
         else:
             h5f.attrs['uniform_spectra'] = False
+
+            union_mz = spec_tools.union_mz(mzs)
+            h5f.create_dataset('union_mz', data=union_mz)
 
         h5f.create_dataset("scan times", data=scan_times)
         #h5f.create_dataset("intensity", data=intens, compression="gzip")

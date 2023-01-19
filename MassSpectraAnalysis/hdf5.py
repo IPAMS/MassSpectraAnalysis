@@ -20,6 +20,11 @@ class Reader(object):
         self.spectrum_count: int = len(self.file['spectra'])
         self.uniform_spectra_file: bool = (self.file.attrs['uniform_spectra'])
 
+        if self.uniform_spectra_file:
+            self._union_mz = np.array(self.file['mz'])
+        else:
+            self._union_mz = np.array(self.file['union_mz'])
+
     def __next__(self):
         if self.iter < self.spectrum_count:
             result = self.__getitem__(self.iter)
@@ -52,6 +57,9 @@ class Reader(object):
 
     def get_spectrum_count(self):
         return self.spectrum_count
+
+    def union_mz(self):
+        return self._union_mz
 
 
 def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,

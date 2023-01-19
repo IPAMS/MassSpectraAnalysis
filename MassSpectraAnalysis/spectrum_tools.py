@@ -2,6 +2,7 @@
 Collection of mass spectrum analysis and similar mass spectrum related functions
 """
 import numpy as np
+import sortednp as snp
 from functools import reduce
 from typing import List
 
@@ -13,12 +14,15 @@ def fill_zero_samples():
 def union_mz(spectra_mz: List[np.ndarray]) -> np.ndarray:
     """
     Calculates the union of a list of m/z vectors primarily to get the full m/z vector for a list of mass
-    spectra with zero samples stripped out
+    spectra with zero samples stripped out.
+
+    Uses sortednp merge function to speed up the union calculation
 
     :param spectra_mz: List of m/z vectors (numpy arrays)
     :return: Numpy array with the union of the m/z vectors
     """
-    return reduce(np.union1d, (spectra_mz))
+
+    return reduce(lambda x, y: snp.merge(x, y, duplicates=snp.DROP), spectra_mz)
 
 # mass spectrum analysis functions:
 
