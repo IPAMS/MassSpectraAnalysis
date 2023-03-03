@@ -11,6 +11,7 @@ class TestMSAnalysis(unittest.TestCase):
 	def setUpClass(cls):
 		mzml_base_path = os.path.join('test', 'test_data_files')
 		cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+		cls.h5_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.h5')
 
 		cls.test_result_path = os.path.join('test', 'test_results')
 
@@ -30,6 +31,9 @@ class TestMSAnalysis(unittest.TestCase):
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, [10, 11, 12, 20, 30])
 		plt.savefig('test/test_results/summed_mass_spec_individual_ids.pdf')
 
+		ms_analysis.sum_mass_spectrum(self.h5_droplet, [10, 11, 12, 20, 30])
+		plt.savefig('test/test_results/summed_mass_spec_individual_ids_h5.pdf')
+
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, selected_spectra_ids=range(100, 120))
 		plt.savefig('test/test_results/summed_mass_spec_range_ids.pdf')
 
@@ -40,6 +44,9 @@ class TestMSAnalysis(unittest.TestCase):
 
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, time_range=(0, 100))
 		plt.savefig('test/test_results/summed_mass_spec_time_segment_1.pdf')
+
+		ms_analysis.sum_mass_spectrum(self.h5_droplet, time_range=(0, 100))
+		plt.savefig('test/test_results/summed_mass_spec_time_segment_1_h5.pdf')
 
 		ms_analysis.sum_mass_spectrum(self.mzml_droplet, time_range=(600, 700))
 		plt.savefig('test/test_results/summed_mass_spec_time_segment_2.pdf')

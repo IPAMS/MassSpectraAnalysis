@@ -27,11 +27,10 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None
         if selected_spectra_ids is not None:
             raise ValueError('Time range and direct selection of spectrum IDs is not possible currently')
 
-        scan_times = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_scan_time_and_identifier)
-        time_selected_indices = np.where(np.logical_and(
-            time_range[0] <= scan_times[:, 0],
-            scan_times[:, 0] <= time_range[1]))[0]
-        time_selected_ids = scan_times[time_selected_indices, 1]
+        scan_times = ms_processing.process_file(mzml_file_path,
+                                                analysis_fct=spec_tools.spectrum_scan_time_and_identifier,
+                                                return_numpy=False)
+        time_selected_ids = [stime[1] for stime in scan_times if time_range[0] <= stime[0] <= time_range[1]]
         summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, time_selected_ids)
     else:
         summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids)
