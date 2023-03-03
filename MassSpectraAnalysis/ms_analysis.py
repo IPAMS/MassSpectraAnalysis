@@ -8,19 +8,37 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, ax=None, figsize=(10, 5), normalized=False):
+def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None,
+                      ax=None, figsize=(10, 5), normalized=False):
     """
     Calculates and plots a summed mass spectrum
 
     :param mzml_file_path: File path of the MS data file (str)
     :param selected_spectra_ids: (Optinal) List or range of spectrum identifiers to consider (if None all spectra in
         the data file are summed)
+    :param time_range: (Optional) Scan time range to sum the mass spectrum for. Note: Currently it is not possible
+        to select spectrum ids with selected_spectra_ids and use time_range simultaneously
     :param ax: (Optional) A matplotlib axis object to plot into (used to allow overlaying multiple mass spectra in one
         plot)
     :param figsize: (Optional) Figure size, given as (width, height )tuple
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
     """
-    summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids)
+    if time_range is not None:
+        if selected_spectra_ids is not None:
+            raise ValueError('Time range and direct selection of spectrum IDs is not possible currently')
+
+        scan_times = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_scan_time_and_identifier)
+        time_selected_indices = np.where(np.logical_and(
+            time_range[0] <= scan_times[:, 0],
+            scan_times[:, 0] <= time_range[1]))[0]
+        time_selected_ids = scan_times[time_selected_indices, 1]
+        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, time_selected_ids)
+    else:
+        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids)
+
+    if summed_mass_spectrum['intens'] is None:
+        raise ValueError("Summed mass spectrum is empty")
+
     plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized)
 
 
@@ -35,8 +53,11 @@ def calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids=None):
     mz = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
     intensities = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities,
                                              identifiers=selected_spectra_ids)
+    if len(intensities) == 0:
+        summed_intensities = None
+    else:
+        summed_intensities = np.sum(intensities, axis=0)
 
-    summed_intensities = np.sum(intensities, axis=0)
     return {'mz': mz, 'intens': summed_intensities}
 
 

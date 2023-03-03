@@ -8,8 +8,10 @@ from typing import List
 
 # mass spectrum transformation functions:
 
+
 def fill_zero_samples():
     pass
+
 
 def union_mz(spectra_mz: List[np.ndarray]) -> np.ndarray:
     """
@@ -25,6 +27,7 @@ def union_mz(spectra_mz: List[np.ndarray]) -> np.ndarray:
     return reduce(lambda x, y: snp.merge(x, y, duplicates=snp.DROP), spectra_mz)
 
 # mass spectrum analysis functions:
+
 
 def spectrum_total_sum(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> float:
     """
@@ -76,7 +79,21 @@ def spectrum_scan_time_and_intensities(mz: np.ndarray, intens: np.ndarray, scan_
     :param identifier: Identifier (ID) of the spectrum
     :return: Tuple of scan time and total sum of all intensities in the spectrum
     """
-    return scan_time[0], intens
+    return scan_time, intens
+
+
+def spectrum_scan_time_and_identifier(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+    """
+    Returns the scan time and identifier of a spectrum
+
+    :param mz: Samples on m/z axis
+    :param intens: Intensities for the individual m/z values
+    :param scan_time: Scan Time for the individual spectrum
+    :param identifier: Identifier (ID) of the spectrum
+    :return: Tuple of scan time identifier, the intenstiy and mz vectors of the spectrum
+    """
+    return scan_time, identifier
+
 
 
 def spectrum_intensities(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
@@ -103,5 +120,3 @@ def spectrum_intensities_with_metadata(mz: np.ndarray, intens: np.ndarray, scan_
     :return: Tuple of scan time identifier, the intenstiy and mz vectors of the spectrum
     """
     return scan_time, identifier, intens, mz
-
-
