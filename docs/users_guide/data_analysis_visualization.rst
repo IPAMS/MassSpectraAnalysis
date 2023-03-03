@@ -254,11 +254,11 @@ which yields a mass spectrum similar to
     :alt: Simple summed mass spectrum 
 
 
-----------------------------------------
-Selection of Spectra for Sum Calculation
-----------------------------------------
+------------------------------------------------------------------
+Selection of Spectra for Sum Calculation with spectrum identifiers
+------------------------------------------------------------------
 
-The optional second parameter allows to select spectra with their identifiers, which is usually just the 1 based numerical index of the spectrum. The second parameter can be a list, an array or an iterable range of identifiers. The summed spectrum of only two individual mass spectra can therefore be plotted by 
+The optional second parameter, which is also accessible as named parameter ``selected_spectra_ids``, allows to select spectra with their identifiers, which is usually just the 1 based numerical index of the spectrum. The second parameter can be a list, an array or an iterable range of identifiers. The summed spectrum of only two individual mass spectra can therefore be plotted by 
 
 .. code-block:: python
 
@@ -275,7 +275,8 @@ Similarly also a range can be used to select spectra to sum, for example the spe
 
 .. code-block:: python 
 
-    MassSpectraAnalysis.sum_mass_spectrum('11092022_ACNH2O_5050_PI10001.h5', range(40, 60), 
+    MassSpectraAnalysis.sum_mass_spectrum('11092022_ACNH2O_5050_PI10001.h5', 
+                                          selected_spectra_idsrange=(40, 60), 
                                           normalized=True, figsize=(17, 4))
     
 This yields something similar to 
@@ -284,6 +285,23 @@ This yields something similar to
     :width: 800
     :alt: Normalized summed spectrum with range selection and modified figure size
 
+---------------------------------------------------------------
+Selection of Spectra for Sum Calculation with a scan time range
+---------------------------------------------------------------
+
+Additionally to the direct selection of spectrum identifiers, a scan time range can be selected with the ``time_range`` parameter, which takes a tuple of the form ``(start scan time, stop scan time)``:
+
+.. code-block:: python 
+
+    MassSpectraAnalysis.sum_mass_spectrum('11092022_ACNH2O_5050_PI10001.h5', 
+                                          time_range=(100, 200), 
+                                          normalized=True)
+
+This yields something similar to 
+
+.. image:: images/summed_mass_spectrum_4.svg
+    :width: 800
+    :alt: Normalized summed spectrum with scan time range selection
 
 ----------------------------
 Multiple Spectra in one Plot
@@ -303,6 +321,6 @@ It is possible to create more complex spectrum plots with multiple mass spectra 
 
 this yields something similar to 
 
-.. image:: images/summed_mass_spectrum_4.svg
+.. image:: images/summed_mass_spectrum_5.svg
     :width: 800
     :alt: Combined plot of two summed mass spectra
