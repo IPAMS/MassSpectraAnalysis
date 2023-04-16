@@ -44,7 +44,9 @@ class Reader(object):
         else:
             mz = spectrum_group['mz']
 
-        return Spectrum(spectrum_group.attrs['id'], mz, self.file['scan times'][index], intensity)
+        scan_time = self.file['scan times'][index]
+
+        return Spectrum(spectrum_group.attrs['id'], mz, scan_time, intensity)
 
     def __enter__(self):
         return self
