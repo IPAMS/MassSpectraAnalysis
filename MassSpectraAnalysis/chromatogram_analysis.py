@@ -162,10 +162,6 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 		else:
 			label = None
 
-		# print("Bug is here:")
-		# print(chromatogram)
-		# print("-------------------")
-
 		data_for_histogram = chromatogram[:, 1]
 
 		axs[0].hist(data_for_histogram, bins=bins, label=label)

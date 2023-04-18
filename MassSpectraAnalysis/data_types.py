@@ -21,7 +21,7 @@ class Spectrum:
         """
         self.identifier = identifier
         self.mz = mz
-        self.scan_time = scan_time * 1000.0 # convert to milliseconds
+        self.scan_time = scan_time
         self.intensity = intensity
 
 
