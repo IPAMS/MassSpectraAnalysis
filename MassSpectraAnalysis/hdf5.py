@@ -18,7 +18,11 @@ class Reader(object):
         self.iter: int = 0
         self.file: h5py.File = h5py.File(hdf5_file_path, 'r')
         self.spectrum_count: int = len(self.file['spectra'])
-        self.uniform_spectra_file: bool = (self.file.attrs['uniform_spectra'])
+        if 'uniform_spectra' in self.file.attrs.keys():
+            self.uniform_spectra_file: bool = (self.file.attrs['uniform_spectra'])
+        else:
+            self.uniform_spectra_file: bool = True
+            self.legacy_file: bool = True
 
         if self.uniform_spectra_file:
             self._union_mz = np.array(self.file['mz'])
@@ -38,7 +42,12 @@ class Reader(object):
             raise ValueError("Requested index is out of range")
 
         spectrum_group = self.file['spectra'][str(index)]
-        intensity = spectrum_group['intensity']
+
+        if self.legacy_file:
+            intensity = spectrum_group
+        else:
+            intensity = spectrum_group['intensity']
+
         if self.uniform_spectra_file:
             mz = self.file['mz']
         else:

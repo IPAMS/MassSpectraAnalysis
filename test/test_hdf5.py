@@ -3,6 +3,7 @@ import os
 
 import pymzml.run
 
+import MassSpectraAnalysis as ms
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
@@ -143,3 +144,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 	def test_chromatogram_histogram(self):
 		chroma_analysis.plot_histogram(self.hdf5_file_path, bins=100, show_chromatogram=True, time_range=(100, 300))
 		plt.savefig(os.path.join(self.test_result_path, 'chromatogram_histogram_hdf5.pdf'))
+
+
+	def test_hdf5_poster(self):
+		chroma_Tic0 = ms.chromatogram_tic('/Users/dystopic/BTBox/Science/publish/DGMS/2023/Poster_Laura/Laura/Reserpin_EtOHH2O_Gas_Temp0__01_37.h5')
