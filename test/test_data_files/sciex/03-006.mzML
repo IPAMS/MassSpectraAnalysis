@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<indexedmzML xmlns="http://psi.hupo.org/ms/mzml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://psi.hupo.org/ms/mzml http://psidev.info/files/ms/mzML/xsd/mzML1.1.2_idx.xsd">
+  <mzML xmlns="http://psi.hupo.org/ms/mzml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://psi.hupo.org/ms/mzml http://psidev.info/files/ms/mzML/xsd/mzML1.1.0.xsd" id="03-006" version="1.1.0">
+    <cvList count="2">
+      <cv id="MS" fullName="Proteomics Standards Initiative Mass Spectrometry Ontology" version="4.1.117" URI="https://raw.githubusercontent.com/HUPO-PSI/psi-ms-CV/master/psi-ms.obo"/>
+      <cv id="UO" fullName="Unit Ontology" version="09:04:2014" URI="https://raw.githubusercontent.com/bio-ontology-research-group/unit-ontology/master/unit.obo"/>
+    </cvList>
+    <fileDescription>
+      <fileContent>
+        <cvParam cvRef="MS" accession="MS:1000579" name="MS1 spectrum" value=""/>
+      </fileContent>
+      <sourceFileList count="2">
+        <sourceFile id="WIFF" name="03.wiff" location="file://C:\Users\natal\OneDrive\Masaüstü\Data\20230511">
+          <cvParam cvRef="MS" accession="MS:1000770" name="WIFF nativeID format" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000562" name="ABI WIFF format" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000569" name="SHA-1" value="6813f042277742fae0bcd9f9aa4de382f7186868"/>
+        </sourceFile>
+        <sourceFile id="WIFFSCAN" name="03.wiff.scan" location="file://C:\Users\natal\OneDrive\Masaüstü\Data\20230511">
+          <cvParam cvRef="MS" accession="MS:1000770" name="WIFF nativeID format" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000562" name="ABI WIFF format" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000569" name="SHA-1" value="b6c221bd9d38a0b6775bb44c2a050419b5f99b49"/>
+        </sourceFile>
+      </sourceFileList>
+    </fileDescription>
+    <softwareList count="2">
+      <software id="Analyst" version="unknown">
+        <cvParam cvRef="MS" accession="MS:1000551" name="Analyst" value=""/>
+      </software>
+      <software id="pwiz_Reader_ABI" version="3.0.23130">
+        <cvParam cvRef="MS" accession="MS:1000615" name="ProteoWizard software" value=""/>
+      </software>
+    </softwareList>
+    <instrumentConfigurationList count="1">
+      <instrumentConfiguration id="IC1">
+        <cvParam cvRef="MS" accession="MS:1002594" name="Triple Quad 6500" value=""/>
+        <cvParam cvRef="MS" accession="MS:1000529" name="instrument serial number" value="BM1B021206EB"/>
+        <componentList count="5">
+          <source order="1">
+            <cvParam cvRef="MS" accession="MS:1000073" name="electrospray ionization" value=""/>
+          </source>
+          <analyzer order="2">
+            <cvParam cvRef="MS" accession="MS:1000081" name="quadrupole" value=""/>
+          </analyzer>
+          <analyzer order="3">
+            <cvParam cvRef="MS" accession="MS:1000081" name="quadrupole" value=""/>
+          </analyzer>
+          <analyzer order="4">
+            <cvParam cvRef="MS" accession="MS:1000081" name="quadrupole" value=""/>
+          </analyzer>
+          <detector order="5">
+            <cvParam cvRef="MS" accession="MS:1000253" name="electron multiplier" value=""/>
+          </detector>
+        </componentList>
+        <softwareRef ref="Analyst"/>
+      </instrumentConfiguration>
+    </instrumentConfigurationList>
+    <dataProcessingList count="1">
+      <dataProcessing id="pwiz_Reader_ABI_conversion">
+        <processingMethod order="0" softwareRef="pwiz_Reader_ABI">
+          <cvParam cvRef="MS" accession="MS:1000544" name="Conversion to mzML" value=""/>
+        </processingMethod>
+      </dataProcessing>
+    </dataProcessingList>
+    <run id="_x0030_3-006" defaultInstrumentConfigurationRef="IC1" startTimeStamp="2023-05-11T12:50:41Z" defaultSourceFileRef="WIFF">
+      <spectrumList count="2" defaultDataProcessingRef="pwiz_Reader_ABI_conversion">
+        <spectrum index="0" id="sample=6 period=1 cycle=1 experiment=1" defaultArrayLength="94">
+          <cvParam cvRef="MS" accession="MS:1000511" name="ms level" value="1"/>
+          <cvParam cvRef="MS" accession="MS:1000579" name="MS1 spectrum" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000130" name="positive scan" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000128" name="profile spectrum" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000505" name="base peak intensity" value="8000.0" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+          <cvParam cvRef="MS" accession="MS:1000504" name="base peak m/z" value="1045.3" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+          <cvParam cvRef="MS" accession="MS:1000285" name="total ion current" value="1.04e05" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+          <cvParam cvRef="MS" accession="MS:1000796" name="spectrum title" value="03-006.1.1. File:&quot;03.wiff&quot;, NativeID:&quot;sample=6 period=1 cycle=1 experiment=1&quot;"/>
+          <scanList count="1">
+            <cvParam cvRef="MS" accession="MS:1000795" name="no combination" value=""/>
+            <scan>
+              <cvParam cvRef="MS" accession="MS:1000616" name="preset scan configuration" value="1"/>
+              <scanWindowList count="1">
+                <scanWindow>
+                  <cvParam cvRef="MS" accession="MS:1000501" name="scan window lower limit" value="5.0" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+                  <cvParam cvRef="MS" accession="MS:1000500" name="scan window upper limit" value="1250.0" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+                </scanWindow>
+              </scanWindowList>
+            </scan>
+          </scanList>
+          <binaryDataArrayList count="2">
+            <binaryDataArray encodedLength="408">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000514" name="m/z array" value="" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+              <binary>eJw1jkFOwkAARYku1ZWJiecAXfcQQnFhY7pwI4neoBBbWgItBUxEV3gGGuMhdAmYaNSVLuQQDvNfZ/Pz//vzZyoVc84958Iez6luzr4vf+A7D/fmHPrO64s5RaD8KXA21yrPgfqXbflWW70Wfrcjb9Tu7HXUn4fiRchuKF6PtN+I1HPxS/wq0r03/E7MOzHvxMon5LfkpdYSvXOUaPc4Ua/ZEzdq+WmPf/T5R58e/m4gPx3o3hTfTNlJ2UnVv0nFQ7hR7WfsZ9zPlHfJY/KE/JP8i/wb/z6U/xhq36jN/8jX5Gvyaq7/GbW8louf5OJ1eKlzekWufxT0FvAFfMnO1kh8eyRu1OYNcpfcxZ/hjdodj34XHsON2vdn8Bn8Ef8zlv8dq1/q1US71xPnHx92Inw=</binary>
+            </binaryDataArray>
+            <binaryDataArray encodedLength="72">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000515" name="intensity array" value="" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+              <binary>eJxjYAACh/kODNjAUBEv2E6auMN6KomT6n4SzcHpfiqZj1N8/yBzDw5zSHbPfAcA8nol2Q==</binary>
+            </binaryDataArray>
+          </binaryDataArrayList>
+        </spectrum>
+        <spectrum index="1" id="sample=6 period=1 cycle=2 experiment=1" defaultArrayLength="1759">
+          <cvParam cvRef="MS" accession="MS:1000511" name="ms level" value="1"/>
+          <cvParam cvRef="MS" accession="MS:1000579" name="MS1 spectrum" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000130" name="positive scan" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000128" name="profile spectrum" value=""/>
+          <cvParam cvRef="MS" accession="MS:1000505" name="base peak intensity" value="18000.0" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+          <cvParam cvRef="MS" accession="MS:1000504" name="base peak m/z" value="74.1" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+          <cvParam cvRef="MS" accession="MS:1000285" name="total ion current" value="2.394e06" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+          <cvParam cvRef="MS" accession="MS:1000796" name="spectrum title" value="03-006.2.2. File:&quot;03.wiff&quot;, NativeID:&quot;sample=6 period=1 cycle=2 experiment=1&quot;"/>
+          <scanList count="1">
+            <cvParam cvRef="MS" accession="MS:1000795" name="no combination" value=""/>
+            <scan>
+              <cvParam cvRef="MS" accession="MS:1000016" name="scan start time" value="0.10385" unitCvRef="UO" unitAccession="UO:0000031" unitName="minute"/>
+              <cvParam cvRef="MS" accession="MS:1000616" name="preset scan configuration" value="1"/>
+              <scanWindowList count="1">
+                <scanWindow>
+                  <cvParam cvRef="MS" accession="MS:1000501" name="scan window lower limit" value="5.0" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+                  <cvParam cvRef="MS" accession="MS:1000500" name="scan window upper limit" value="1250.0" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+                </scanWindow>
+              </scanWindowList>
+            </scan>
+          </scanList>
+          <binaryDataArrayList count="2">
+            <binaryDataArray encodedLength="5336">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000514" name="m/z array" value="" unitCvRef="MS" unitAccession="MS:1000040" unitName="m/z"/>
+              <binary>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</binary>
+            </binaryDataArray>
+            <binaryDataArray encodedLength="824">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000515" name="intensity array" value="" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+              <binary>eJzVWztuwzAMzdF8jB4jx+gBuvcIGTtm6JChQ9EbtUDqAFHyQD7qPUvOYoCgaIri55FWDoe/3/K+HJ79eumvnx65kO98pR8v1+fL13Knx9vPcse3nO75jh8efW/0k0f+KhfS2yeQq9o/LafTLuv6vZ7f7PTsvlu+aJ3MzmeSP5tPVP6B9EP8WXur9GvPTXUubv7i+a55IqvH7PsrvzeoB5D+/Zy+dd4vvzepj72eoP1cSDnAjlX94TqV//bW+04/COuaKK6z+rDnhPgjOcNwBKp/qroown9qv6/W6/Q6Ne4t+rEs7yXtXz0PVZyh/JGVo8rvo/2iGyc1esrzstg/4Tyjiq/E+0zTk3HO6sH6NfTPzn4upLvli+Y5D3yNP7H9C+p7snFyW+/GgZP0SXa93XJIXFHGK6r+I4kHH+pFkF+gfUAf24vHkB7s+ln6LTVdhrMH1clZ6sSNXuyXED2qj7Qe//LaeLSfx8b81T6jaofdx4u7XjZ+Z3v/bPYe3Cdt1V/Oqhe7HslR69uui/rZWewbycn2kdU5zwPdjdvJ/jQ9NzOtz+L56fKqKA7X+yPd+ojmFey9G3bOid4z6nuZrP8YlNfS/WHxffK59+A8v5l+Zn+g78cF9cI176p+b1TR3fletj8VbnHnM7KehOfAygP8EQ5xx7W7T9xLfZxu7uW+J6TC2yp/34vdgno7G86qzo/S9CoOE/kf+v4a3nc09x3wuzDpn/Y+azA+sM8pWT8n5cj+78HuV6R/95zAjf/IeYys70P1S3SPSeY32XkT6S/2+A/8Jj2PYnFn9d6SKN5U+a4g5xeosglP</binary>
+            </binaryDataArray>
+          </binaryDataArrayList>
+        </spectrum>
+      </spectrumList>
+      <chromatogramList count="2" defaultDataProcessingRef="pwiz_Reader_ABI_conversion">
+        <chromatogram index="0" id="TIC" defaultArrayLength="2">
+          <cvParam cvRef="MS" accession="MS:1000235" name="total ion current chromatogram" value=""/>
+          <binaryDataArrayList count="3">
+            <binaryDataArray encodedLength="28">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000595" name="time array" value="" unitCvRef="UO" unitAccession="UO:0000031" unitName="minute"/>
+              <binary>eJxjYICABZ0bHr6cusseABhqBTI=</binary>
+            </binaryDataArray>
+            <binaryDataArray encodedLength="28">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000515" name="intensity array" value="" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+              <binary>eJxjYACClJ8OIOqEs5MjABUEAyw=</binary>
+            </binaryDataArray>
+            <binaryDataArray arrayLength="2" encodedLength="20">
+              <cvParam cvRef="MS" accession="MS:1000522" name="64-bit integer" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000786" name="non-standard data array" value="ms level" unitCvRef="UO" unitAccession="UO:0000186" unitName="dimensionless unit"/>
+              <binary>eJxjZIAARigNAAAoAAM=</binary>
+            </binaryDataArray>
+          </binaryDataArrayList>
+        </chromatogram>
+        <chromatogram index="1" id="BPC" defaultArrayLength="2">
+          <cvParam cvRef="MS" accession="MS:1000628" name="basepeak chromatogram" value=""/>
+          <binaryDataArrayList count="3">
+            <binaryDataArray encodedLength="28">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000595" name="time array" value="" unitCvRef="UO" unitAccession="UO:0000031" unitName="minute"/>
+              <binary>eJxjYICABZ0bHr6cusseABhqBTI=</binary>
+            </binaryDataArray>
+            <binaryDataArray encodedLength="28">
+              <cvParam cvRef="MS" accession="MS:1000523" name="64-bit float" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000515" name="intensity array" value="" unitCvRef="MS" unitAccession="MS:1000131" unitName="number of detector counts"/>
+              <binary>eJxjYAACh/0OIIphykUHABAkAuU=</binary>
+            </binaryDataArray>
+            <binaryDataArray arrayLength="2" encodedLength="20">
+              <cvParam cvRef="MS" accession="MS:1000522" name="64-bit integer" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000574" name="zlib compression" value=""/>
+              <cvParam cvRef="MS" accession="MS:1000786" name="non-standard data array" value="ms level" unitCvRef="UO" unitAccession="UO:0000186" unitName="dimensionless unit"/>
+              <binary>eJxjZIAARigNAAAoAAM=</binary>
+            </binaryDataArray>
+          </binaryDataArrayList>
+        </chromatogram>
+      </chromatogramList>
+    </run>
+  </mzML>
+  <indexList count="2">
+    <index name="spectrum">
+      <offset idRef="sample=6 period=1 cycle=1 experiment=1">4011</offset>
+      <offset idRef="sample=6 period=1 cycle=2 experiment=1">7343</offset>
+    </index>
+    <index name="chromatogram">
+      <offset idRef="TIC">16628</offset>
+      <offset idRef="BPC">18359</offset>
+    </index>
+  </indexList>
+  <indexListOffset>20122</indexListOffset>
+  <fileChecksum>0b39f94a6d05078fadfcc579b76b596efdaf64d5</fileChecksum>
+</indexedmzML>

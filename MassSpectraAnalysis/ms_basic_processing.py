@@ -12,7 +12,7 @@ from typing import Optional, Callable, Iterable
 
 
 def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
-                 time_range: Optional[tuple]=None, return_numpy: bool=True) -> np.ndarray:
+                 time_range: Optional[tuple]=None, return_numpy: bool=True, vendor_format=None) -> np.ndarray:
     """
     Processes mass spectra from in a file with mass spectrometric data (MZML or MassSpectraAnalysis styled HDF5 files)
     with an arbitrary analysis function.
@@ -47,7 +47,7 @@ def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifi
         data = ms_hdf5.process_hdf5(file_path, analysis_fct, identifiers, time_range, return_numpy)
         return data
     elif ".mzML" in file_path:
-        data = ms_mzml.process_mzml(file_path, analysis_fct, identifiers, time_range, return_numpy)
+        data = ms_mzml.process_mzml(file_path, analysis_fct, identifiers, time_range, return_numpy, vendor_format=vendor_format)
         return data
     else:
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
@@ -85,7 +85,6 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
             h5f.create_dataset('mz', data=mz)
         else:
             h5f.attrs['uniform_spectra'] = False
-
             union_mz = spec_tools.union_mz(mzs)
             h5f.create_dataset('union_mz', data=union_mz)
 

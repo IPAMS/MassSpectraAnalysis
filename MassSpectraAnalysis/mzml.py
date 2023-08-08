@@ -1,12 +1,13 @@
 
 import pymzml
+import re
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import numpy as np
 from typing import Optional, Callable, Iterable, Union
 
 
 def process_mzml(mzml_file_path: str, analysis_fct: Optional[Callable], indices: Optional[Iterable],
-                 time_range: Optional[tuple], return_numpy: bool) -> Union[list, np.ndarray]:
+                 time_range: Optional[tuple], return_numpy: bool, vendor_format: str='default') -> Union[list, np.ndarray]:
     """
     Processes spectra in a mzml file with an arbitrary analysis function
 
@@ -19,21 +20,47 @@ def process_mzml(mzml_file_path: str, analysis_fct: Optional[Callable], indices:
     :param time_range: Optional Acan / Acquisition time range to process: Tuple with (start time, stop time)
     :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
         with the result data is returned
+    :param vendor_format: Vendor specific format of the MZML file
     :return: Numpy array or list with result data
     """
     result = []
-    with pymzml.run.Reader(mzml_file_path) as mzml_data:
+    index_re_sciex = re.compile(
+        b'<offset idRef=\"sample=(?P<sample>[0-9]*) period=(?P<period>[0-9]*) cycle=(?P<ID>[0-9]*) experiment=(?P<experiment>[0-9]*)\">(?P<offset>[0-9]*)<\/offset>'
+    )
+
+    input_gzipped = ".mzML.gz" in mzml_file_path
+
+    index_re = None
+    if vendor_format == 'Sciex':
+        index_re = index_re_sciex
+
+    with pymzml.run.Reader(mzml_file_path, index_regex=index_re) as mzml_data:
+
+        #for spectrum_mzml in mzml_data:
+        #    print(spectrum_mzml.index)
 
         running_index = 0
         if indices is None:
             for spectrum_mzml in mzml_data:
-                if (time_range is None) or (time_range[0] <= spectrum_mzml.scan_time[0] <= time_range[1]):
-                    running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
+                try:
+                    sct = spectrum_mzml.scan_time
+                except AttributeError:
+                    sct = (0.0, 'minute')
+                if (time_range is None) or (time_range[0] <= sct[0] <= time_range[1]):
+                    running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index, sct[0])
         else:
             for index in indices:
-                spectrum_mzml = mzml_data[index]
-                if (time_range is None) or (time_range[0] <= spectrum_mzml.scan_time[0] <= time_range[1]):
-                    running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index)
+                if input_gzipped:
+                    spectrum_mzml = mzml_data[index]
+                else:
+                    spectrum_mzml = mzml_data[index]
+
+                try:
+                    sct = spectrum_mzml.scan_time
+                except AttributeError:
+                    sct = (0.0, 'minute')
+                if (time_range is None) or (time_range[0] <= sct[0] <= time_range[1]):
+                    running_index = __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index, sct[0])
 
     if return_numpy:
         return np.array(result)
@@ -41,13 +68,13 @@ def process_mzml(mzml_file_path: str, analysis_fct: Optional[Callable], indices:
         return result
 
 
-def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index):
+def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index, scan_time):
     result.append(
         analysis_fct(
             spectrum_mzml.mz,
             spectrum_mzml.i,
-            spectrum_mzml.scan_time[0],
-            spectrum_mzml.ID)
+            scan_time,
+            spectrum_mzml.index)
     )
     running_index += 1
     if running_index % 5000 == 0:

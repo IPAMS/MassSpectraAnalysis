@@ -18,6 +18,7 @@ class Reader(object):
         self.iter: int = 0
         self.file: h5py.File = h5py.File(hdf5_file_path, 'r')
         self.spectrum_count: int = len(self.file['spectra'])
+        self.legacy_file: bool = False
         if 'uniform_spectra' in self.file.attrs.keys():
             self.uniform_spectra_file: bool = (self.file.attrs['uniform_spectra'])
         else:
@@ -46,12 +47,12 @@ class Reader(object):
         if self.legacy_file:
             intensity = spectrum_group
         else:
-            intensity = spectrum_group['intensity']
+            intensity = np.array(spectrum_group['intensity'])
 
         if self.uniform_spectra_file:
             mz = self.file['mz']
         else:
-            mz = spectrum_group['mz']
+            mz = np.array(spectrum_group['mz'])
 
         scan_time = self.file['scan times'][index]
 
@@ -81,7 +82,7 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
 
     (see docstring of MassSpectraAnalysis.ms_basic_processing.process_file for details of MS analysis functions)
 
-    :param mzml_file_path: Path of the HDF5 file to process
+    :param file_path: Path of the HDF5 file to process
     :param analysis_fct: An arbitrary analysis function which transforms a mass spectrum to a result value (see above)
     :param identifiers: Optional array of spectrum identifiers to process. A subset of spectra can be selected for analysis by
         specifying them with their identifiers. If None, all spectra in the hdf5 files are processed
@@ -100,7 +101,7 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
                     running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
         else:
             for identifier in identifiers:
-                spectrum_hdf = hdf5_data[identifier-1]
+                spectrum_hdf = hdf5_data[identifier]
                 if spectrum_hdf.identifier != identifier:
                     raise ValueError('Identifier not found (Unexpected identifier scheme)')
 

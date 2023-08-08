@@ -86,7 +86,7 @@ def plot_mass_spectrum(measurements_to_plot, mz_range='all', plot_mode='matplotl
         elif mode == 'sum':
             intensities = np.sum(raw_intensities, axis=0)
         else:
-            ValueError('Illegal analysis mode')
+            ValueError('Illegal analysis vendor')
 
         if normalized:
             intensities = intensities / np.max(intensities)

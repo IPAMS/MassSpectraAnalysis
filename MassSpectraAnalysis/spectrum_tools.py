@@ -117,6 +117,6 @@ def spectrum_intensities_with_metadata(mz: np.ndarray, intens: np.ndarray, scan_
     :param intens: Intensities for the individual m/z values
     :param scan_time: Scan Time for the individual spectrum
     :param identifier: Identifier (ID) of the spectrum
-    :return: Tuple of scan time identifier, the intenstiy and mz vectors of the spectrum
+    :return: Tuple of scan time identifier, the intensity and mz vectors of the spectrum
     """
     return scan_time, identifier, intens, mz

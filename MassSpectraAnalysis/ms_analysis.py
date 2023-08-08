@@ -4,12 +4,13 @@ High level mass spectrum analysis
 
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.ms_basic_processing as ms_processing
+import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy as np
 import matplotlib.pyplot as plt
 
 
 def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None,
-                      ax=None, figsize=(10, 5), normalized=False):
+                      ax=None, figsize=(10, 5), normalized=False, vendor='Bruker'):
     """
     Calculates and plots a summed mass spectrum
 
@@ -22,19 +23,30 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None
         plot)
     :param figsize: (Optional) Figure size, given as (width, height )tuple
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
+    :param vendor: Dataprovider / Vendor format, can be 'Bruker' or 'Sciex'
     """
+
+    if vendor == 'Bruker':
+        uniform_processing = True
+    elif vendor == 'Sciex':
+        uniform_processing = False
+
     if time_range is not None:
         if selected_spectra_ids is not None:
             raise ValueError('Time range and direct selection of spectrum IDs is not possible currently')
 
-        scan_times = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_scan_time_and_identifier)
+        scan_times = ms_processing.process_file(mzml_file_path,
+                                                analysis_fct=spec_tools.spectrum_scan_time_and_identifier,
+                                                return_numpy=True, vendor_format=vendor)
         time_selected_indices = np.where(np.logical_and(
             time_range[0] <= scan_times[:, 0],
             scan_times[:, 0] <= time_range[1]))[0]
-        time_selected_ids = scan_times[time_selected_indices, 1]
-        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, time_selected_ids)
+        time_selected_ids = scan_times[time_selected_indices, 1].astype(int)
+        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, time_selected_ids,
+                                                              vendor=vendor)
     else:
-        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids)
+        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids,
+                                                              vendor=vendor)
 
     if summed_mass_spectrum['intens'] is None:
         raise ValueError("Summed mass spectrum is empty")
@@ -42,23 +54,53 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None
     plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized)
 
 
-def calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids=None):
+def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, vendor='Bruker'):
     """
     Calculates a summed mass spectrum from a MS data file
 
-    :param mzml_file_path: The path of the MS data file to plot (str)
+    :param file_path: The path of the MS data file to plot (str)
     :param selected_spectra_ids: List or range of spectrum indices to sum (iterable), if None all spectra are considered
     :return: Summed mass spectrum as dictionary with the m/z vector as `mz` and the summed intensities as 'intens'
     """
-    mz = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[1])[0]
-    intensities = ms_processing.process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities,
-                                             identifiers=selected_spectra_ids)
+    if vendor=='Bruker':
+        uniform_spectra = True
+
+    elif vendor=='Sciex':
+        uniform_spectra = False
+
+    if uniform_spectra:
+
+        # unique_mz = []
+        if ".hdf5" in file_path or ".h5" in file_path:
+            with ms_hdf5.Reader(file_path) as hdf5_file:
+                unique_mz = hdf5_file.union_mz()
+                print(unique_mz)
+
+        else:
+            unique_mz = ms_processing.process_file(file_path, analysis_fct=spec_tools.spectrum_mz, identifiers=[0],
+                                                   vendor_format=vendor)[0]
+
+        intensities = ms_processing.process_file(file_path, analysis_fct=spec_tools.spectrum_intensities,
+                                                 identifiers=selected_spectra_ids, vendor_format=vendor)
+    else:
+        spectra = ms_processing.process_file(file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,
+                                             identifiers=selected_spectra_ids, return_numpy=False, vendor_format=vendor)
+
+        mz = [spectrum[3] for spectrum in spectra]
+        unique_mz = spec_tools.union_mz(mz)
+
+        intensities = np.zeros((len(spectra), len(unique_mz)))
+
+        for si, spectrum in enumerate(spectra):
+            indices = np.searchsorted(unique_mz, spectrum[3])
+            intensities[si, indices] = spectrum[2]
+
     if len(intensities) == 0:
         summed_intensities = None
     else:
         summed_intensities = np.sum(intensities, axis=0)
 
-    return {'mz': mz, 'intens': summed_intensities}
+    return {'mz': unique_mz, 'intens': summed_intensities}
 
 
 def plot_mass_spectrum(mass_spectrum, plot_mode='matplotlib', figsize=(10, 5), ax=None, normalized=False):

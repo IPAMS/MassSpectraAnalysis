@@ -14,7 +14,7 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         mzml_base_path = os.path.join('test', 'test_data_files')
-        cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
         cls.test_result_path = os.path.join('test', 'test_results')
 
     def test_chromatogram_filtering(self):
@@ -22,10 +22,10 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
         np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
         # identifier based filtering:
-        indices = [1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
+        indices = [0, 1, 2, 3, 10, 11, 12, 100, 101, 102, 150, 151]
         index_filtered = chroma_analysis.filter_chromatogram(chromatogram, indices=indices)
-        np_test.assert_array_equal(index_filtered.shape, [11, 3])
-        np_test.assert_array_equal(index_filtered[6], [442.24096, 694279.0, 101])
+        np_test.assert_array_equal(index_filtered.shape, [12, 3])
+        np_test.assert_array_equal(index_filtered[7], [442.24096, 694279.0, 100])
 
         # time based filtering:
         time_start = 100.0
@@ -122,7 +122,7 @@ class TestEICChromatogramAnalysis(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         mzml_base_path = os.path.join('test', 'test_data_files')
-        cls.mzml_droplet = os.path.join(mzml_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
         cls.test_result_path = os.path.join('test', 'test_results')
 
     def test_eic_chromatogram_calculation(self):

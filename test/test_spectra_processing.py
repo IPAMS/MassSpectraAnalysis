@@ -13,9 +13,9 @@ class TestBasicMSProcessing(unittest.TestCase):
         mzml_base_path = os.path.join('test', 'test_data_files')
 
         cls.mzml_droplet_uncompressed = os.path.join(mzml_base_path,
-                                                     '11092022_ACNH2O_5050_PI10001.mzML')
+                                                     'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML')
         cls.mzml_droplet_compressed = os.path.join(mzml_base_path,
-                                                   '11092022_ACNH2O_5050_PI10001.mzML.gz')
+                                                   'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
 
     def test_total_sum_calculation(self):
 
@@ -41,8 +41,8 @@ class TestBasicMSProcessing(unittest.TestCase):
         self.assertEqual(type(chromatogram), np.ndarray)
         np_test.assert_array_equal(chromatogram.shape, [177, 3])
 
-        np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0, 17])
-        np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0, 101])
+        np_test.assert_array_almost_equal(chromatogram[16, :], [133.425984, 563037.0, 16])
+        np_test.assert_array_almost_equal(chromatogram[100, :], [442.24096, 694279.0, 100])
 
     def test_indexed_spectrum_processing(self):
 
@@ -53,7 +53,7 @@ class TestBasicMSProcessing(unittest.TestCase):
 
         self.assertEqual(type(result), np.ndarray)
         np_test.assert_array_equal(result.shape, [4, 3])
-        np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0, 101])
+        np_test.assert_array_almost_equal(result[3, :], [442.24096, 694279.0, 100])
 
     def test_scan_time_range_spectrum_processing(self):
 

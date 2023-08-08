@@ -10,8 +10,8 @@ class TestMeasurementClass(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
 		data_file_base_path = os.path.join('test', 'test_data_files')
-		cls.mzml_droplet = os.path.join(data_file_base_path, '11092022_ACNH2O_5050_PI10001.mzML.gz')
-		cls.hdf5_file_path = os.path.join(data_file_base_path, '11092022_ACNH2O_5050_PI10001.h5')
+		cls.mzml_droplet = os.path.join(data_file_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
+		cls.hdf5_file_path = os.path.join(data_file_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
 
 		cls.test_result_path = os.path.join('test', 'test_results')
 
