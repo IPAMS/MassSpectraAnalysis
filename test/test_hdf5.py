@@ -54,7 +54,6 @@ class TestHDF5MSFiles(unittest.TestCase):
 			np_test.assert_array_equal(hdf5_data[89].mz, mzml_test_spectrum_2.mz)
 			self.assertEqual(15521, len(hdf5_data[89].mz))
 
-
 	def test_hdf5_writing_from_bruker_mzml_combined(self):
 
 		with pymzml.run.Reader(self.bruker_mzml_combined) as mzml_data:
@@ -65,16 +64,9 @@ class TestHDF5MSFiles(unittest.TestCase):
 		ms_processing.save_spectra_hdf5(self.bruker_mzml_combined, hdf5_bruker_result_path, compression='gzip')
 
 		with ms_hdf5.Reader(hdf5_bruker_result_path) as hdf5_data:
-			self.assertEqual(hdf5_data.uniform_spectra_file, False)
+			self.assertEqual(False, hdf5_data.uniform_spectra_file)
 			self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
-			self.assertEqual(len(hdf5_data.union_mz()), 376918)
-			union_mz = hdf5_data.union_mz()
-			union_mz_diff = np.diff(union_mz)
-#			plt.figure(figsize=(12, 6))
-#			plt.plot(union_mz_diff)
-#			plt.xlabel('sample')
-#			plt.ylabel('m/z diff.')
-#			plt.savefig(os.path.join(self.test_result_path, 'bruker_union_mz_diff.png'), dpi=150)
+			self.assertEqual(376918, len(hdf5_data.union_mz()))
 
 			np_test.assert_array_equal(hdf5_data[19].intensity, mzml_test_spectrum.i)
 			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)

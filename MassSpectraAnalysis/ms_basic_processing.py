@@ -5,10 +5,13 @@ Low level mass spectra processing
 import pymzml
 import numpy as np
 import h5py
+import sortednp as snp
+from functools import reduce
 import MassSpectraAnalysis.hdf5 as ms_hdf5
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import MassSpectraAnalysis.mzml as ms_mzml
 from typing import Optional, Callable, Iterable
+
 
 
 def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
@@ -67,6 +70,48 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
     :param hdf5_file_path: Path of the HDF5 to write the contents to
     :param compression: Compression scheme identifier, if ``None`` no compression is used
     """
+
+    ### TODO: change to streaming logic...
+    with h5py.File(hdf5_file_path, "w") as h5f:
+
+        hdf5_index = 0
+        spectra_group = h5f.create_group('spectra')
+        union_mz = None
+
+        def transform_fct(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+
+            nonlocal hdf5_index
+            nonlocal spectra_group
+            nonlocal compression
+            nonlocal union_mz
+
+            if union_mz is None:
+                union_mz = mz
+            else:
+                union_mz = snp.merge(union_mz, mz, duplicates=snp.DROP)
+
+            spectrum_group = spectra_group.create_group(str(hdf5_index))
+            spectrum_group.attrs['id'] = identifier
+            hdf5_index += 1
+
+            spectrum_group.create_dataset('intensity', data=intens, compression=compression)
+            spectrum_group.create_dataset('mz', data=mz, compression=compression)
+
+            return len(mz), scan_time
+
+        spectra_meta_data = process_file(mzml_file_path, analysis_fct=transform_fct, return_numpy=False)
+        scan_times = [sp_md[1] for sp_md in spectra_meta_data]
+
+        # write additional hdf5 parameter:
+        h5f.attrs['uniform_spectra'] = False
+        h5f.create_dataset('union_mz', data=union_mz)
+        h5f.create_dataset("scan times", data=scan_times)
+
+        print(spectra_meta_data)
+
+
+def old_save_spectra():
+
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,
                            return_numpy=False)
     scan_times = [sp[0] for sp in spectra]
