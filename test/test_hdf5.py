@@ -19,8 +19,9 @@ class TestHDF5MSFiles(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
 		test_input_base_path = os.path.join('test', 'test_data_files')
-		cls.mzml_droplet = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
-		cls.bruker_mzml = os.path.join(test_input_base_path, 'Bruker_Combined_11162022_ACNH2O_PI10006.mzML')
+		cls.bruker_mzml_MSn = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
+		cls.bruker_mzml_MS1 = os.path.join(test_input_base_path, 'Bruker_MS1_220719001.mzML')
+		cls.bruker_mzml_combined = os.path.join(test_input_base_path, 'Bruker_Combined_11162022_ACNH2O_PI10006.mzML')
 
 		cls.mzml_droplet_sciex = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
 		cls.mzml_droplet_sciex_gz = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
@@ -31,47 +32,37 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.generated_hdf5_lzf_file_path = os.path.join('test', 'test_results', 'droplet_ms_lzf.h5')
 		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
 
-	# def test_hdf5_writing_from_proteowizard_mzml(self):
-	# 	with pymzml.run.Reader(self.mzml_droplet) as mzml_data:
-	# 		mzml_spectrum_count = mzml_data.get_spectrum_count()
-	# 		mzml_test_spectrum = mzml_data[100]
-	#
-	# 	# test uncompressed hdf5:
-	# 	hdf5_uncompressed_result_path = os.path.join(self.test_result_path, 'droplet_ms_uncompressed.h5')
-	# 	ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_uncompressed_result_path, compression=None)
-	# 	with ms_hdf5.Reader(hdf5_uncompressed_result_path) as hdf5_data:
-	# 		self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
-	# 		self.assertEqual(hdf5_data.uniform_spectra_file, True)
-	# 		np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
-	#
-	# 		union_mz = hdf5_data.union_mz()
-	# 		union_mz_diff = np.diff(union_mz)
-	#
-	# 		plt.plot(union_mz_diff)
-	# 		plt.xlabel('sample')
-	# 		plt.ylabel('m/z diff.')
-	# 		plt.savefig(os.path.join(self.test_result_path, 'union_mz_diff_proteo.png'), dpi=150)
-	#
-	#
-	# 	hdf5_gzip_result_path = os.path.join(self.test_result_path, 'droplet_ms_gzip.h5')
-	# 	ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_gzip_result_path, compression='gzip')
-	# 	with ms_hdf5.Reader(hdf5_gzip_result_path) as hdf5_data:
-	# 		self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
-	# 		np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
-	#
-	# 	hdf5_lzf_result_path = os.path.join(self.test_result_path, 'droplet_ms_lzf.h5')
-	# 	ms_processing.save_spectra_hdf5(self.mzml_droplet, hdf5_lzf_result_path, compression='lzf')
-	# 	with ms_hdf5.Reader(hdf5_lzf_result_path) as hdf5_data:
-	# 		self.assertEqual(hdf5_data.get_spectrum_count(), mzml_spectrum_count)
-	# 		np_test.assert_array_equal(hdf5_data[99].intensity, mzml_test_spectrum.i)
-	#
-	def test_hdf5_writing_from_bruker_mzml(self):
-		with pymzml.run.Reader(self.bruker_mzml) as mzml_data:
+	def test_hdf5_writing_from_bruker_mzml_MS1(self):
+		with pymzml.run.Reader(self.bruker_mzml_MS1) as mzml_data:
+			mzml_spectrum_count = mzml_data.get_spectrum_count()
+			mzml_test_spectrum_1 = mzml_data[10]
+			mzml_test_spectrum_2 = mzml_data[90]
+
+		hdf5_result_path = os.path.join(self.test_result_path, 'bruker_from_mzml_MS1.h5')
+		ms_processing.save_spectra_hdf5(self.bruker_mzml_MS1, hdf5_result_path, compression='gzip')
+
+		with ms_hdf5.Reader(hdf5_result_path) as hdf5_data:
+			self.assertEqual(False, hdf5_data.uniform_spectra_file)
+			self.assertEqual(mzml_spectrum_count, hdf5_data.get_spectrum_count())
+			self.assertEqual(17461, len(hdf5_data.union_mz()))
+
+			np_test.assert_array_equal(hdf5_data[9].intensity, mzml_test_spectrum_1.i)
+			np_test.assert_array_equal(hdf5_data[9].mz, mzml_test_spectrum_1.mz)
+			self.assertEqual(2426, len(hdf5_data[9].mz))
+
+			np_test.assert_array_equal(hdf5_data[89].intensity, mzml_test_spectrum_2.i)
+			np_test.assert_array_equal(hdf5_data[89].mz, mzml_test_spectrum_2.mz)
+			self.assertEqual(15521, len(hdf5_data[89].mz))
+
+
+	def test_hdf5_writing_from_bruker_mzml_combined(self):
+
+		with pymzml.run.Reader(self.bruker_mzml_combined) as mzml_data:
 			mzml_spectrum_count = mzml_data.get_spectrum_count()
 			mzml_test_spectrum = mzml_data[20]
 
-		hdf5_bruker_result_path = os.path.join(self.test_result_path, 'bruker_ms.h5')
-		ms_processing.save_spectra_hdf5(self.bruker_mzml, hdf5_bruker_result_path, compression='gzip')
+		hdf5_bruker_result_path = os.path.join(self.test_result_path, 'bruker_from_mzml_combined.h5')
+		ms_processing.save_spectra_hdf5(self.bruker_mzml_combined, hdf5_bruker_result_path, compression='gzip')
 
 		with ms_hdf5.Reader(hdf5_bruker_result_path) as hdf5_data:
 			self.assertEqual(hdf5_data.uniform_spectra_file, False)
@@ -79,16 +70,16 @@ class TestHDF5MSFiles(unittest.TestCase):
 			self.assertEqual(len(hdf5_data.union_mz()), 376918)
 			union_mz = hdf5_data.union_mz()
 			union_mz_diff = np.diff(union_mz)
-			plt.figure(figsize=(12, 6))
-			plt.plot(union_mz_diff)
-			plt.xlabel('sample')
-			plt.ylabel('m/z diff.')
-			plt.savefig(os.path.join(self.test_result_path, 'bruker_union_mz_diff.png'), dpi=150)
+#			plt.figure(figsize=(12, 6))
+#			plt.plot(union_mz_diff)
+#			plt.xlabel('sample')
+#			plt.ylabel('m/z diff.')
+#			plt.savefig(os.path.join(self.test_result_path, 'bruker_union_mz_diff.png'), dpi=150)
 
 			np_test.assert_array_equal(hdf5_data[19].intensity, mzml_test_spectrum.i)
 			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)
 
-		sum_spectrum = ms.calculate_summed_mass_spectrum(hdf5_bruker_result_path)
+		#sum_spectrum = ms.calculate_summed_mass_spectrum(hdf5_bruker_result_path)
 	#
 	# def test_hdf5_writing_from_sciex_mzml(self):
 	# 	with pymzml.run.Reader(self.mzml_droplet_sciex) as mzml_data:

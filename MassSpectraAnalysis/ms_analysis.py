@@ -9,12 +9,12 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None,
-                      ax=None, figsize=(10, 5), normalized=False, vendor='Bruker'):
+def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
+                      ax=None, figsize=(10, 5), normalized=False):
     """
     Calculates and plots a summed mass spectrum
 
-    :param mzml_file_path: File path of the MS data file (str)
+    :param file_path: File path of the MS data file (str)
     :param selected_spectra_ids: (Optinal) List or range of spectrum identifiers to consider (if None all spectra in
         the data file are summed)
     :param time_range: (Optional) Scan time range to sum the mass spectrum for. Note: Currently it is not possible
@@ -26,27 +26,23 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None
     :param vendor: Dataprovider / Vendor format, can be 'Bruker' or 'Sciex'
     """
 
-    if vendor == 'Bruker':
-        uniform_processing = True
-    elif vendor == 'Sciex':
-        uniform_processing = False
+    if not (".hdf5" in file_path or ".h5" in file_path):
+        raise ValueError('Data file for mass spectrum summation is not in HDF5 format')
 
     if time_range is not None:
         if selected_spectra_ids is not None:
             raise ValueError('Time range and direct selection of spectrum IDs is not possible currently')
 
-        scan_times = ms_processing.process_file(mzml_file_path,
+        scan_times = ms_processing.process_file(file_path,
                                                 analysis_fct=spec_tools.spectrum_scan_time_and_identifier,
-                                                return_numpy=True, vendor_format=vendor)
+                                                return_numpy=True)
         time_selected_indices = np.where(np.logical_and(
             time_range[0] <= scan_times[:, 0],
             scan_times[:, 0] <= time_range[1]))[0]
         time_selected_ids = scan_times[time_selected_indices, 1].astype(int)
-        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, time_selected_ids,
-                                                              vendor=vendor)
+        summed_mass_spectrum = calculate_summed_mass_spectrum(file_path, time_selected_ids)
     else:
-        summed_mass_spectrum = calculate_summed_mass_spectrum(mzml_file_path, selected_spectra_ids,
-                                                              vendor=vendor)
+        summed_mass_spectrum = calculate_summed_mass_spectrum(file_path, selected_spectra_ids)
 
     if summed_mass_spectrum['intens'] is None:
         raise ValueError("Summed mass spectrum is empty")
@@ -54,22 +50,32 @@ def sum_mass_spectrum(mzml_file_path, selected_spectra_ids=None, time_range=None
     plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized)
 
 
-def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, vendor='Bruker'):
+def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
     """
-    Calculates a summed mass spectrum from a MS data file
+    Calculates a summed mass spectrum from a HDF5 MS data file
 
-    :param file_path: The path of the MS data file to plot (str)
+    :param file_path: The path of the HDF5 MS data file to plot (str)
     :param selected_spectra_ids: List or range of spectrum indices to sum (iterable), if None all spectra are considered
     :return: Summed mass spectrum as dictionary with the m/z vector as `mz` and the summed intensities as 'intens'
     """
-    if vendor=='Bruker':
-        uniform_spectra = True
 
-    elif vendor=='Sciex':
-        uniform_spectra = False
+    if not (".hdf5" in file_path or ".h5" in file_path):
+        raise ValueError('Data file for mass spectrum summation is not in HDF5 format')
 
+    with ms_hdf5.Reader(file_path) as hdf5_file:
+        if hdf5_file.uniform_spectra_file:
+            # uniform file
+            pass
+
+        else:
+            # non uniform file
+            pass
+
+        # unique_mz = hdf5_file.union_mz()
+
+
+def buffer_func():
     if uniform_spectra:
-
         # unique_mz = []
         if ".hdf5" in file_path or ".h5" in file_path:
             with ms_hdf5.Reader(file_path) as hdf5_file:
