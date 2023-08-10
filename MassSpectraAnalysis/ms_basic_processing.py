@@ -107,9 +107,6 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
         h5f.create_dataset('union_mz', data=union_mz)
         h5f.create_dataset("scan times", data=scan_times)
 
-        print(spectra_meta_data)
-
-
 def old_save_spectra():
 
     spectra = process_file(mzml_file_path, analysis_fct=spec_tools.spectrum_intensities_with_metadata,

@@ -62,14 +62,75 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
     if not (".hdf5" in file_path or ".h5" in file_path):
         raise ValueError('Data file for mass spectrum summation is not in HDF5 format')
 
+    uniform_file = None
     with ms_hdf5.Reader(file_path) as hdf5_file:
-        if hdf5_file.uniform_spectra_file:
-            # uniform file
-            pass
+        uniform_file = hdf5_file.uniform_spectra_file
 
-        else:
-            # non uniform file
-            pass
+
+    if uniform_file:
+        # uniform file
+        # cur
+        raise ValueError('Summation of uniform spectra data sets currently not yet implemented')
+
+    else:
+        # non uniform file
+
+        summed_mz = None
+        summed_intens = None
+        def summation_fct(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+
+            nonlocal summed_mz
+            nonlocal summed_intens
+
+            print(f'id:{identifier}')
+            n_elements = np.shape(mz_vector)[0]
+            # print(n_elements)
+
+            comb_vector = np.vstack([mz_vector, intens])
+
+            def process_spectrum_element_fct(spectrum_element, epsilon=1.0e-4):
+                nonlocal summed_mz
+                nonlocal summed_intens
+
+                mz = spectrum_element[0]
+                intensity = spectrum_element[1]
+
+                mz_index = np.searchsorted(summed_mz, mz)
+                diff_mz_upper = summed_mz[mz_index] - mz
+                diff_mz_lower = np.abs(summed_mz[mz_index-1] - mz)
+
+                if diff_mz_upper < epsilon or diff_mz_lower < epsilon:
+                    #summate
+                    if diff_mz_upper < diff_mz_lower:
+                        summed_intens[mz_index] += intensity
+                    else:
+                        summed_intens[mz_index-1] += intensity
+                else:
+                    # add new entry:
+                    summed_mz = np.insert(summed_mz, mz_index, mz)
+                    summed_intens = np.insert(summed_intens, mz_index, intensity)
+
+            if summed_mz is None:
+                summed_mz = mz_vector
+                summed_intens = intens
+            else:
+                np.apply_along_axis(process_spectrum_element_fct, 0, comb_vector)
+
+            return identifier
+
+        ms_hdf5.process_hdf5(file_path,
+                             identifiers=selected_spectra_ids,
+                             time_range=None,
+                             analysis_fct=summation_fct, return_numpy=False)
+
+        return {'mz': summed_mz, 'intens': summed_intens}
+
+        # iterate through spectra
+        # for new spectrum:
+        #   for every sample:
+        #       search m/z in old m/z vector
+        #       if difference smaller than tolerance:
+        #           add to m/z vector
 
         # unique_mz = hdf5_file.union_mz()
 

@@ -1,11 +1,11 @@
 import unittest
 import os
+import numpy as np
 import numpy.testing as np_test
 import matplotlib.pyplot as plt
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis as ms
-import numpy as np
-import matplotlib.pyplot as plt
+from .utils import save_synthetic_hdf5
 
 
 class TestMSAnalysis(unittest.TestCase):
@@ -16,9 +16,68 @@ class TestMSAnalysis(unittest.TestCase):
 		cls.mzml_droplet_bruker = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML')
 		cls.mzml_droplet_bruker_gz = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
 		cls.mzml_droplet_bruker_uniform = os.path.join(mzml_base_path, 'Bruker_MS1_220719001.mzML')
-		cls.mzml_droplet_sciex = os.path.join(mzml_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
-		cls.mzml_droplet_sciex_gz = os.path.join(mzml_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
+		cls.mzml_droplet_sciex = os.path.join(mzml_base_path, 'sciex', "03-001.mzML")
+		cls.mzml_droplet_sciex_gz = os.path.join(mzml_base_path, 'sciex', "03-001.mzML.gz")
 		cls.test_result_path = os.path.join('test', 'test_results')
+
+	def test_summed_mass_spectrum_exceptions(self):
+		with self.assertRaises(ValueError):
+			summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.mzml_droplet_bruker)
+
+
+	def test_summed_mass_spectrum_with_synthetic_data(self):
+
+		hdf5_result_path = os.path.join(self.test_result_path, 'synthetic_hdf5_for_summation.h5')
+
+		mz_0 = [10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0]
+		mz_1 = [10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0      ]
+		mz_2 = [      11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0]
+		mz_3 = [10.0,             13.0, 14.0, 15.0, 16.0, 17.0]
+		mz_4 = [                  13.0, 14.0, 15.0            ]
+		mz_5 = [10.0, 11.00001, 12.0, 13.0, 14.99999, 17.0]
+
+		in_0 = [1.0, 2.0, 1.0, 0.0, 0.0, 10.0, 20.0, 30.0]
+		in_1 = [1.0, 2.0, 1.0, 0.0, 0.0, 10.0, 20.0      ]
+		in_2 = [     2.0, 1.0, 2.5, 0.0, 10.0, 20.0, 30.0]
+		in_3 = [1.0,           2.5, 0.0, 10.0, 20.0, 30.0]
+		in_4 = [               2.5, 1.5, 10.0            ]
+		in_5 = [1.0, 2.0, 1.0, 1.0,      10.0,       30.0]
+
+		spectra = [
+			{'id': 0, 'mz': mz_0, 'intens': in_0, 'scan_time': 0.1},
+			{'id': 1, 'mz': mz_1, 'intens': in_1, 'scan_time': 0.2},
+			{'id': 2, 'mz': mz_2, 'intens': in_2, 'scan_time': 0.3},
+			{'id': 3, 'mz': mz_3, 'intens': in_3, 'scan_time': 0.4},
+			{'id': 4, 'mz': mz_4, 'intens': in_4, 'scan_time': 0.5},
+			{'id': 5, 'mz': mz_5, 'intens': in_5, 'scan_time': 0.6},
+		]
+		save_synthetic_hdf5(hdf5_result_path, spectra)
+
+		
+		summed_spectrum_1 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path)
+
+		expected_mz_1 = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0])
+		expected_intens_1 = np.array([4.0, 8.0, 4.0, 8.5, 1.5, 60.0, 80.0, 120.0])
+
+		np_test.assert_array_almost_equal(expected_mz_1, summed_spectrum_1['mz'])
+		np_test.assert_array_almost_equal(expected_intens_1, summed_spectrum_1['intens'])
+
+		summed_spectrum_2 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path, selected_spectra_ids=[3, 4, 5])
+
+		expected_mz_2 = np.array([10.0, 11.00001, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0])
+		expected_intens_2 = np.array([2.0, 2.0, 1.0, 6.0, 1.5, 30.0, 20.0, 60.0])
+
+		np_test.assert_array_almost_equal(expected_mz_2, summed_spectrum_2['mz'])
+		np_test.assert_array_almost_equal(expected_intens_2, summed_spectrum_2['intens'])
+
+		summed_spectrum_3 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path, selected_spectra_ids=[3, 4])
+
+		expected_mz_3 = np.array([10.0, 13.0, 14.0, 15.0, 16.0, 17.0])
+		expected_intens_3 = np.array([1.0, 5.0, 1.5, 20.0, 20.0, 30.0])
+
+		np_test.assert_array_almost_equal(expected_mz_3, summed_spectrum_3['mz'])
+		np_test.assert_array_almost_equal(expected_intens_3, summed_spectrum_3['intens'])
+
 
 	def test_summed_mass_spectrum_calculation_bruker(self):
 
@@ -50,8 +109,22 @@ class TestMSAnalysis(unittest.TestCase):
 		#ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex_gz, vendor='Sciex')
 		#plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_full.pdf')
 
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex_gz, selected_spectra_ids=[2], vendor='Sciex')
-		plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_indices.pdf')
+		hdf5_path = os.path.join(self.test_result_path, 'sciex_03_001.h5')
+		ms.save_spectra_hdf5(self.mzml_droplet_sciex_gz, hdf5_path)
+
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(hdf5_path)
+
+		print(summed_spectrum)
+		plt.figure(figsize=(20, 10))
+		plt.subplot(2, 1, 1)
+		plt.plot(summed_spectrum)
+		plt.subplot(2, 1, 2)
+		plt.plot(np.diff(summed_spectrum))
+		plt.show()
+		#summed_spectrum = ms_analysis.sum_mass_spectrum(hdf5_path)
+
+		#ms_analysis.sum_mass_spectrum(hdf5_path, selected_spectra_ids=[2])
+		# plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_indices.pdf')
 
 		#ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex_gz, time_range=(0.5, 0.8), vendor='Sciex')
 		#plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_time.pdf')
