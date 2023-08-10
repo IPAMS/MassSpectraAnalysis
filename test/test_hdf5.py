@@ -8,6 +8,7 @@ import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.ms_analysis as ms_analysis
 import MassSpectraAnalysis.chromatogram_analysis as chroma_analysis
 import MassSpectraAnalysis.hdf5 as ms_hdf5
+from .utils import save_synthetic_hdf5
 import numpy as np
 import matplotlib.pyplot as plt
 import numpy.testing as np_test
@@ -26,11 +27,48 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.mzml_droplet_sciex = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
 		cls.mzml_droplet_sciex_gz = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
 
-
 		cls.test_result_path = os.path.join('test', 'test_results')
 		cls.generated_hdf5_gzip_file_path = os.path.join('test', 'test_results', 'droplet_ms_gzip.h5')
 		cls.generated_hdf5_lzf_file_path = os.path.join('test', 'test_results', 'droplet_ms_lzf.h5')
 		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
+
+	def test_synthetic_hdf5_writing(self):
+		hdf5_result_path = os.path.join(self.test_result_path, 'synthetic_hdf5.h5')
+
+		mz = np.linspace(10, 20, 10)
+
+		intens_0 = np.zeros(10)
+		intens_0[:2] = 10
+
+		intens_1 = np.zeros(10)
+		intens_1[4:8] = 20
+
+		intens_2 = np.zeros(10)
+		intens_2[7:] = 30
+
+		spectra = [
+			{'id': 'synth_spectrum_0', 'mz': mz, 'intens': intens_0, 'scan_time': 0.1},
+			{'id': 'synth_spectrum_1', 'mz': mz, 'intens': intens_1, 'scan_time': 0.2},
+			{'id': 'synth_spectrum_2', 'mz': mz, 'intens': intens_2, 'scan_time': 0.3},
+		]
+		save_synthetic_hdf5(hdf5_result_path, spectra)
+
+		with ms_hdf5.Reader(hdf5_result_path) as hdf5_data:
+			self.assertEqual(False, hdf5_data.uniform_spectra_file)
+			self.assertEqual(3, hdf5_data.get_spectrum_count())
+			self.assertEqual(10, len(hdf5_data.union_mz()))
+
+			np_test.assert_array_equal(hdf5_data[0].mz, mz)
+			np_test.assert_array_equal(hdf5_data[0].intensity, intens_0)
+			np_test.assert_array_equal(hdf5_data[1].intensity, intens_1)
+			np_test.assert_array_equal(hdf5_data[2].intensity, intens_2)
+
+			np_test.assert_array_equal(hdf5_data[0].scan_time, 0.1)
+			np_test.assert_array_equal(hdf5_data[1].scan_time, 0.2)
+			np_test.assert_array_equal(hdf5_data[2].scan_time, 0.3)
+
+
+
 
 	def test_hdf5_writing_from_bruker_mzml_MS1(self):
 		with pymzml.run.Reader(self.bruker_mzml_MS1) as mzml_data:
@@ -72,6 +110,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)
 
 		#sum_spectrum = ms.calculate_summed_mass_spectrum(hdf5_bruker_result_path)
+		#print(sum_spectrum)
 	#
 	# def test_hdf5_writing_from_sciex_mzml(self):
 	# 	with pymzml.run.Reader(self.mzml_droplet_sciex) as mzml_data:
