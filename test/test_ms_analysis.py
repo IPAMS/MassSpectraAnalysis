@@ -13,8 +13,9 @@ class TestMSAnalysis(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
 		mzml_base_path = os.path.join('test', 'test_data_files')
-		cls.mzml_droplet_bruker = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML')
-		cls.mzml_droplet_bruker_gz = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
+		cls.mzml_droplet_bruker = os.path.join(mzml_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML')
+		cls.hdf5_droplet_bruker = os.path.join(mzml_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
+		cls.mzml_droplet_bruker_gz = os.path.join(mzml_base_path, 'Bruker_uniform_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
 		cls.mzml_droplet_bruker_uniform = os.path.join(mzml_base_path, 'Bruker_MS1_220719001.mzML')
 		cls.mzml_droplet_sciex = os.path.join(mzml_base_path, 'sciex', "03-001.mzML")
 		cls.mzml_droplet_sciex_gz = os.path.join(mzml_base_path, 'sciex', "03-001.mzML.gz")
@@ -78,85 +79,72 @@ class TestMSAnalysis(unittest.TestCase):
 		np_test.assert_array_almost_equal(expected_mz_3, summed_spectrum_3['mz'])
 		np_test.assert_array_almost_equal(expected_intens_3, summed_spectrum_3['intens'])
 
+		summed_spectrum_4 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path, selected_spectra_ids=[1, 2, 3])
+
+		expected_mz_4 = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0])
+		expected_intens_4 = np.array([2.0, 4.0, 2.0, 5.0, 0.0, 30.0, 60.0, 60.0])
+
+		np_test.assert_array_almost_equal(expected_mz_4, summed_spectrum_4['mz'])
+		np_test.assert_array_almost_equal(expected_intens_4, summed_spectrum_4['intens'])
+
 
 	def test_summed_mass_spectrum_calculation_bruker(self):
 
-		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.mzml_droplet_bruker, [10, 11, 12, 20, 30])
+		hdf5_path = os.path.join(self.test_result_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
+		ms.save_spectra_hdf5(self.mzml_droplet_bruker, hdf5_path)
+
+		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(hdf5_path, [10, 11, 12, 20, 30])
 		np_test.assert_array_equal(summed_spectrum['mz'].shape, [14001])
 		self.assertAlmostEqual(summed_spectrum['mz'][0], 200)
 		self.assertAlmostEqual(summed_spectrum['mz'][-1], 3000)
 
 		np_test.assert_array_equal(summed_spectrum['intens'].shape, [14001])
-		self.assertAlmostEqual(summed_spectrum['intens'][10850], 29)
-		self.assertAlmostEqual(summed_spectrum['intens'][10855], 153)
+		self.assertAlmostEqual(summed_spectrum['intens'][10850], 46.0)
+		self.assertAlmostEqual(summed_spectrum['intens'][10855], 142)
 
-		full_summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(self.mzml_droplet_bruker)
+		full_summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(hdf5_path)
 
 		self.assertEqual(full_summed_spectrum['mz'].shape[0], 14001)
 
 	def test_summed_mass_spectrum_calculation_sciex(self):
 
-		#mz, intens = ms.calculate_summed_mass_spectrum(self.mzml_droplet_sciex, uniform_spectra=False)
-		# ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex, vendor='Sciex')
-		# plt.savefig('test/test_results/summed_mass_spec_sciex_mzml_full.pdf')
-		#
-		#ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex, selected_spectra_ids=[1, 2], vendor='Sciex')
-		#plt.savefig('test/test_results/summed_mass_spec_sciex_mzml_indices.pdf')
-		#
-		# ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex, time_range=(0.5, 0.8), vendor='Sciex')
-		# plt.savefig('test/test_results/summed_mass_spec_sciex_mzml_time.pdf')
-		#
-		#ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex_gz, vendor='Sciex')
-		#plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_full.pdf')
-
 		hdf5_path = os.path.join(self.test_result_path, 'sciex_03_001.h5')
 		ms.save_spectra_hdf5(self.mzml_droplet_sciex_gz, hdf5_path)
 
-		summed_spectrum = ms_analysis.calculate_summed_mass_spectrum(hdf5_path)
+		ms_analysis.sum_mass_spectrum(hdf5_path, selected_spectra_ids=[2])
+		plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_indices.pdf')
 
-		print(summed_spectrum)
-		plt.figure(figsize=(20, 10))
-		plt.subplot(2, 1, 1)
-		plt.plot(summed_spectrum)
-		plt.subplot(2, 1, 2)
-		plt.plot(np.diff(summed_spectrum))
-		plt.show()
-		#summed_spectrum = ms_analysis.sum_mass_spectrum(hdf5_path)
-
-		#ms_analysis.sum_mass_spectrum(hdf5_path, selected_spectra_ids=[2])
-		# plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_indices.pdf')
-
-		#ms_analysis.sum_mass_spectrum(self.mzml_droplet_sciex_gz, time_range=(0.5, 0.8), vendor='Sciex')
-		#plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_time.pdf')
+		ms_analysis.sum_mass_spectrum(hdf5_path, time_range=(0.5, 0.8))
+		plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_time.pdf')
 
 
 	def test_summed_mass_spectrum_plotting_with_index_selection(self):
 
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, [10, 11, 12, 20, 30])
+		ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, [10, 11, 12, 20, 30])
 		plt.savefig('test/test_results/summed_mass_spec_bruker_individual_ids.pdf')
 
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, selected_spectra_ids=range(100, 120))
+		ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, selected_spectra_ids=range(100, 120))
 		plt.savefig('test/test_results/summed_mass_spec_bruker_range_ids.pdf')
 
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, range(100, 120), normalized=True)
+		ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, range(100, 120), normalized=True)
 		plt.savefig('test/test_results/summed_mass_spec_bruker_range_ids_normalized.pdf')
 	#
 	def test_summed_mass_spectrum_plotting_with_time_segment_selection(self):
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, time_range=(0, 100))
+		ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, time_range=(0, 100))
 		plt.savefig('test/test_results/summed_mass_spec_bruker_time_segment_1.pdf')
 
-		ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, time_range=(600, 700))
+		ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, time_range=(600, 700))
 		plt.savefig('test/test_results/summed_mass_spec_bruker_time_segment_2.pdf')
 
 		# Exception if selection is empty
 		with self.assertRaises(ValueError) as excep:
-			ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker, time_range=(0, 10))
+			ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, time_range=(0, 10))
 
 		expected_msg = 'Summed mass spectrum is empty'
 		self.assertEqual(str(excep.exception), expected_msg)
 
 		# exception if ids and time range is done simultaneously
 		with self.assertRaises(ValueError):
-			ms_analysis.sum_mass_spectrum(self.mzml_droplet_bruker,
+			ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker,
 			                              selected_spectra_ids=range(100, 120),
 			                              time_range=(600, 700))

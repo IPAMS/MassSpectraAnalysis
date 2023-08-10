@@ -7,6 +7,7 @@ import MassSpectraAnalysis.ms_basic_processing as ms_processing
 import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy as np
 import matplotlib.pyplot as plt
+import warnings
 
 
 def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
@@ -40,7 +41,7 @@ def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
             time_range[0] <= scan_times[:, 0],
             scan_times[:, 0] <= time_range[1]))[0]
         time_selected_ids = scan_times[time_selected_indices, 1].astype(int)
-        summed_mass_spectrum = calculate_summed_mass_spectrum(file_path, time_selected_ids)
+        summed_mass_spectrum = calculate_summed_mass_spectrum(file_path, selected_spectra_ids=time_selected_ids)
     else:
         summed_mass_spectrum = calculate_summed_mass_spectrum(file_path, selected_spectra_ids)
 
@@ -66,64 +67,60 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
     with ms_hdf5.Reader(file_path) as hdf5_file:
         uniform_file = hdf5_file.uniform_spectra_file
 
-
     if uniform_file:
-        # uniform file
-        # cur
-        raise ValueError('Summation of uniform spectra data sets currently not yet implemented')
+        warnings.warn('Summation of uniform spectra data sets is as slow as irregular data sets')
 
-    else:
-        # non uniform file
+    summed_mz = None
+    summed_intens = None
+    def summation_fct(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
 
-        summed_mz = None
-        summed_intens = None
-        def summation_fct(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+        nonlocal summed_mz
+        nonlocal summed_intens
 
+        comb_vector = np.vstack([mz_vector, intens])
+
+        def process_spectrum_element_fct(spectrum_element, epsilon=1.0e-4):
             nonlocal summed_mz
             nonlocal summed_intens
 
-            print(f'id:{identifier}')
-            n_elements = np.shape(mz_vector)[0]
-            # print(n_elements)
+            mz = spectrum_element[0]
+            intensity = spectrum_element[1]
 
-            comb_vector = np.vstack([mz_vector, intens])
+            mz_index = np.searchsorted(summed_mz, mz)
 
-            def process_spectrum_element_fct(spectrum_element, epsilon=1.0e-4):
-                nonlocal summed_mz
-                nonlocal summed_intens
-
-                mz = spectrum_element[0]
-                intensity = spectrum_element[1]
-
-                mz_index = np.searchsorted(summed_mz, mz)
+            diff_mz_lower = np.abs(summed_mz[mz_index - 1] - mz)
+            if mz_index < len(summed_mz):
                 diff_mz_upper = summed_mz[mz_index] - mz
-                diff_mz_lower = np.abs(summed_mz[mz_index-1] - mz)
-
-                if diff_mz_upper < epsilon or diff_mz_lower < epsilon:
-                    #summate
-                    if diff_mz_upper < diff_mz_lower:
-                        summed_intens[mz_index] += intensity
-                    else:
-                        summed_intens[mz_index-1] += intensity
-                else:
-                    # add new entry:
-                    summed_mz = np.insert(summed_mz, mz_index, mz)
-                    summed_intens = np.insert(summed_intens, mz_index, intensity)
-
-            if summed_mz is None:
-                summed_mz = mz_vector
-                summed_intens = intens
             else:
-                np.apply_along_axis(process_spectrum_element_fct, 0, comb_vector)
+                # edge case: we are at the end of the summed_mz vector, invalidate diff_mz_upper
+                # by ensuring it to be larger than diff_mz_lower
+                diff_mz_upper = diff_mz_lower + 1.0
 
-            return identifier
+            if diff_mz_upper < epsilon or diff_mz_lower < epsilon:
+                #summate
+                if diff_mz_upper < diff_mz_lower:
+                    summed_intens[mz_index] += intensity
+                else:
+                    summed_intens[mz_index-1] += intensity
+            else:
+                # add new entry:
+                summed_mz = np.insert(summed_mz, mz_index, mz)
+                summed_intens = np.insert(summed_intens, mz_index, intensity)
 
-        ms_hdf5.process_hdf5(file_path,
-                             identifiers=selected_spectra_ids,
-                             time_range=None,
-                             analysis_fct=summation_fct, return_numpy=False)
+        if summed_mz is None:
+            summed_mz = mz_vector
+            summed_intens = intens
+        else:
+            np.apply_along_axis(process_spectrum_element_fct, 0, comb_vector)
 
-        return {'mz': summed_mz, 'intens': summed_intens}
+        return identifier
+
+    ms_hdf5.process_hdf5(file_path,
+                         identifiers=selected_spectra_ids,
+                         time_range=None,
+                         analysis_fct=summation_fct, return_numpy=False)
+
+    return {'mz': summed_mz, 'intens': summed_intens}
 
         # iterate through spectra
         # for new spectrum:
