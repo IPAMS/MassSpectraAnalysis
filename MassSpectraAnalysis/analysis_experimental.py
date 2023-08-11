@@ -15,7 +15,7 @@ from MassSpectraAnalysis.spectrum_tools import spectrum_total_sum
 export_dpi=150
 
 def plot_chromatogram(meas, time_range='all', analysis_fct=spectrum_total_sum,
-                      xlabel = 'time (s)', ylabel='total ion current',
+                      xlabel='time (s)', ylabel='total ion current',
                       plot_mode='matplotlib', title='Chromatogram',
                       figsize=(12, 6), export_fn=None):
 

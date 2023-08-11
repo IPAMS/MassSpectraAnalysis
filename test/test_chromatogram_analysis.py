@@ -14,7 +14,7 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         mzml_base_path = os.path.join('test', 'test_data_files')
-        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML.gz')
         cls.test_result_path = os.path.join('test', 'test_results')
 
     def test_chromatogram_filtering(self):
@@ -122,7 +122,7 @@ class TestEICChromatogramAnalysis(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         mzml_base_path = os.path.join('test', 'test_data_files')
-        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML.gz')
         cls.test_result_path = os.path.join('test', 'test_results')
 
     def test_eic_chromatogram_calculation(self):
