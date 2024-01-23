@@ -123,7 +123,7 @@ def __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_i
             spectrum_hdf.identifier)
     )
     running_index += 1
-    if running_index % 5000 == 0:
+    if running_index % 100 == 0:
         print(running_index)
 
     return running_index

@@ -8,6 +8,7 @@ import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy as np
 import matplotlib.pyplot as plt
 import warnings
+from numba import jit, njit
 
 
 def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
@@ -72,6 +73,8 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
 
     summed_mz = None
     summed_intens = None
+
+    #@jit
     def summation_fct(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
 
         nonlocal summed_mz

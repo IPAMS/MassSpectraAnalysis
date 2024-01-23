@@ -13,7 +13,6 @@ import MassSpectraAnalysis.mzml as ms_mzml
 from typing import Optional, Callable, Iterable
 
 
-
 def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
                  time_range: Optional[tuple]=None, return_numpy: bool=True, vendor_format=None) -> np.ndarray:
     """

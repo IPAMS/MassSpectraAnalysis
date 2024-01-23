@@ -30,11 +30,11 @@ class TestMeasurementAnalysis(unittest.TestCase):
 		measurement_2_segment = measurement_2.time_range(100, 150)
 
 		data_to_plot = ((measurement_1,'measurement 1'),)
-		analysis_experimental.plot_mass_spectrum( data_to_plot, mode='sum',
+		analysis_experimental.plot_mass_spectrum(data_to_plot, mode='sum',
 		                                          export_fn=os.path.join(self.test_result_path,
 		                                                                 'measurement_mass_spectrum_1_1.pdf'))
 #
-		analysis_experimental.plot_mass_spectrum( data_to_plot, mode='average',
+		analysis_experimental.plot_mass_spectrum(data_to_plot, mode='average',
 		                                          export_fn=os.path.join(self.test_result_path,
 		                                                                 'measurement_mass_spectrum_1_2.pdf'))
 #

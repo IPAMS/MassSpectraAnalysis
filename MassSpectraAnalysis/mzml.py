@@ -77,7 +77,7 @@ def __process_single_spectrum(spectrum_mzml, result, analysis_fct, running_index
             spectrum_mzml.index)
     )
     running_index += 1
-    if running_index % 5000 == 0:
+    if running_index % 200 == 0:
         print(running_index)
 
     return running_index
