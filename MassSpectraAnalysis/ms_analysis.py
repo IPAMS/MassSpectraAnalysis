@@ -68,6 +68,8 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
     with ms_hdf5.Reader(file_path) as hdf5_file:
         uniform_file = hdf5_file.uniform_spectra_file
 
+    # FIXME: Warning is not generated, test summation
+    # TODO: Implement summation for uniform files
     if uniform_file:
         warnings.warn('Summation of uniform spectra data sets is as slow as irregular data sets')
 
