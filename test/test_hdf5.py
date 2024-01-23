@@ -23,6 +23,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.bruker_mzml_MSn = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.mzML.gz')
 		cls.bruker_mzml_MS1 = os.path.join(test_input_base_path, 'Bruker_MS1_220719001.mzML')
 		cls.bruker_mzml_combined = os.path.join(test_input_base_path, 'Bruker_Combined_11162022_ACNH2O_PI10006.mzML')
+		# TODO: test uniform writing
 
 		cls.mzml_droplet_sciex = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
 		cls.mzml_droplet_sciex_gz = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
@@ -30,7 +31,7 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.test_result_path = os.path.join('test', 'test_results')
 		cls.generated_hdf5_gzip_file_path = os.path.join('test', 'test_results', 'droplet_ms_gzip.h5')
 		cls.generated_hdf5_lzf_file_path = os.path.join('test', 'test_results', 'droplet_ms_lzf.h5')
-		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
+		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
 
 	def test_hdf5_file_structure_reading(self):
 		file_structure = ms_hdf5.hdf5_file_structure(self.hdf5_file_path)

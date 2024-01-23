@@ -13,16 +13,17 @@ import MassSpectraAnalysis.mzml as ms_mzml
 from typing import Optional, Callable, Iterable
 
 
-def has_file_uniform_mz(file_path):
+def file_mz_structure(file_path):
     """
     FIXME
     :param file_path:
     :return:
     """
     if ".hdf5" in file_path or ".h5" in file_path:
-        return ms_hdf5.hdf5_file_structure(file_path)['uniform_file']
+        file_structure = ms_hdf5.hdf5_file_structure(file_path)
+        return file_structure
     elif ".mzML" in file_path:
-        return False
+        return {'uniform_file': False, 'union_mz': None}
     else:
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 

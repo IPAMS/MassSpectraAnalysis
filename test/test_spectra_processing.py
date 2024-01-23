@@ -19,6 +19,11 @@ class TestBasicMSProcessing(unittest.TestCase):
         cls.hdf5_bruker_uniform = os.path.join(test_data_base_path,
                                                      'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
 
+    def test_mz_filestructure_reading(self):
+
+        file_structure_mzml = ms_processing.file_mz_structure(self.mzml_droplet_compressed)
+        self.assertFalse(file_structure_mzml['uniform_mz'])
+
     def test_total_sum_calculation(self):
 
         sums_uncompressed = ms_processing.process_file(self.mzml_droplet_uncompressed,
