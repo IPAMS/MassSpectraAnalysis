@@ -13,6 +13,19 @@ import MassSpectraAnalysis.mzml as ms_mzml
 from typing import Optional, Callable, Iterable
 
 
+def has_file_uniform_mz(file_path):
+    """
+    FIXME
+    :param file_path:
+    :return:
+    """
+    if ".hdf5" in file_path or ".h5" in file_path:
+        return ms_hdf5.hdf5_file_structure(file_path)['uniform_file']
+    elif ".mzML" in file_path:
+        return False
+    else:
+        raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
+
 def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifiers: Optional[Iterable]=None,
                  time_range: Optional[tuple]=None, return_numpy: bool=True, vendor_format=None) -> np.ndarray:
     """
@@ -54,12 +67,10 @@ def process_file(file_path: str, analysis_fct: Optional[Callable]=None, identifi
     else:
         raise Exception("No appropriate file is supplied. .hdf5 / .h5 or .mzML required.")
 
-def file_structure(file_path: str):
-     # Todo: Implement method which interprets the structure and the m/z vector of a given data file
-     # uniform_file, mz = ms_proc.file_structure(ms_data_file_path)
-    pass
 
-def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Optional[str]='gzip'):
+def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
+                      mz_dtype=np.double, intens_dype=np.double,
+                      mode: Optional[str]='variable_mz', compression: Optional[str]='gzip'):
     """
     Saves the content of an mzml file in a HDF5 file (in "MassSpectraAnalysis" format).
 
@@ -77,7 +88,7 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
         spectra_group = h5f.create_group('spectra')
         union_mz = None
 
-        def transform_fct(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+        def transform_fct_variable_mz(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
 
             nonlocal hdf5_index
             nonlocal spectra_group
@@ -98,13 +109,43 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str, compression: Opt
 
             return len(mz), scan_time
 
+        def transform_fct_uniform_mz(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+
+            nonlocal intens_dype
+            nonlocal hdf5_index
+            nonlocal spectra_group
+            nonlocal compression
+            nonlocal union_mz
+
+            # just take the first m/z vector as uniform vector:
+            if union_mz is None:
+                union_mz = mz
+            else:
+                if len(mz) != len(union_mz):
+                    raise ValueError('m/z vector length in individual spectrum differs from uniform m/z vector in uniform m/z export mode')
+
+            spectrum_group = spectra_group.create_group(str(hdf5_index))
+            spectrum_group.attrs['id'] = identifier
+            hdf5_index += 1
+
+            spectrum_group.create_dataset('intensity', data=intens, compression=compression, dtype=intens_dype)
+
+            return len(mz), scan_time
+
+        if mode == 'variable_mz':
+            transform_fct = transform_fct_variable_mz
+            h5f.attrs['uniform_spectra'] = False
+        elif mode == 'uniform_mz':
+            transform_fct = transform_fct_uniform_mz
+            h5f.attrs['uniform_spectra'] = True
+
         spectra_meta_data = process_file(mzml_file_path, analysis_fct=transform_fct, return_numpy=False)
         scan_times = [sp_md[1] for sp_md in spectra_meta_data]
 
         # write additional hdf5 parameter:
-        h5f.attrs['uniform_spectra'] = False
         h5f.create_dataset('union_mz', data=union_mz)
         h5f.create_dataset("scan times", data=scan_times)
+
 
 def old_save_spectra():
 

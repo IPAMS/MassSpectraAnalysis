@@ -10,12 +10,14 @@ class TestBasicMSProcessing(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        mzml_base_path = os.path.join('test', 'test_data_files')
+        test_data_base_path = os.path.join('test', 'test_data_files')
 
-        cls.mzml_droplet_uncompressed = os.path.join(mzml_base_path,
+        cls.mzml_droplet_uncompressed = os.path.join(test_data_base_path,
                                                      'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML')
-        cls.mzml_droplet_compressed = os.path.join(mzml_base_path,
+        cls.mzml_droplet_compressed = os.path.join(test_data_base_path,
                                                    'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.hdf5_bruker_uniform = os.path.join(test_data_base_path,
+                                                     'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
 
     def test_total_sum_calculation(self):
 

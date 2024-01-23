@@ -32,6 +32,11 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.generated_hdf5_lzf_file_path = os.path.join('test', 'test_results', 'droplet_ms_lzf.h5')
 		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_11092022_ACNH2O_5050_PI10001.h5')
 
+	def test_hdf5_file_structure_reading(self):
+		file_structure = ms_hdf5.hdf5_file_structure(self.hdf5_file_path)
+
+		self.assertEqual(file_structure['uniform_file'], True)
+
 	def test_synthetic_hdf5_writing(self):
 		hdf5_result_path = os.path.join(self.test_result_path, 'synthetic_hdf5.h5')
 
@@ -66,9 +71,6 @@ class TestHDF5MSFiles(unittest.TestCase):
 			np_test.assert_array_equal(hdf5_data[0].scan_time, 0.1)
 			np_test.assert_array_equal(hdf5_data[1].scan_time, 0.2)
 			np_test.assert_array_equal(hdf5_data[2].scan_time, 0.3)
-
-
-
 
 	def test_hdf5_writing_from_bruker_mzml_MS1(self):
 		with pymzml.run.Reader(self.bruker_mzml_MS1) as mzml_data:

@@ -8,7 +8,7 @@ import MassSpectraAnalysis.hdf5 as ms_hdf5
 import numpy as np
 import matplotlib.pyplot as plt
 import warnings
-from numba import jit, njit
+#from numba import jit, njit
 
 
 def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,

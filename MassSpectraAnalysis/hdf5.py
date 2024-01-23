@@ -25,7 +25,7 @@ class Reader(object):
             self.uniform_spectra_file: bool = True
             self.legacy_file: bool = True
 
-        if self.uniform_spectra_file:
+        if self.legacy_file:
             self._union_mz = np.array(self.file['mz'])
         else:
             self._union_mz = np.array(self.file['union_mz'])
@@ -50,7 +50,7 @@ class Reader(object):
             intensity = np.array(spectrum_group['intensity'])
 
         if self.uniform_spectra_file:
-            mz = self.file['mz']
+            mz = self._union_mz
         else:
             mz = np.array(spectrum_group['mz'])
 
@@ -73,6 +73,11 @@ class Reader(object):
     def union_mz(self):
         return self._union_mz
 
+def hdf5_file_structure(file_path: str):
+    with Reader(file_path) as hdf5_data:
+        uniform_file = hdf5_data.uniform_spectra_file
+
+    return {'uniform_file':uniform_file}
 
 def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
                  identifiers: Optional[Iterable], time_range: Optional[tuple],
