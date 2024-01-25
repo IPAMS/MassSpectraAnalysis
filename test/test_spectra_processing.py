@@ -22,7 +22,7 @@ class TestBasicMSProcessing(unittest.TestCase):
     def test_mz_filestructure_reading(self):
 
         file_structure_mzml = ms_processing.file_mz_structure(self.mzml_droplet_compressed)
-        self.assertFalse(file_structure_mzml['uniform_mz'])
+        self.assertFalse(file_structure_mzml['uniform_file'])
 
     def test_total_sum_calculation(self):
 

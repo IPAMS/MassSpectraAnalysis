@@ -84,7 +84,7 @@ def hdf5_file_structure(file_path: str):
 
 def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
                  identifiers: Optional[Iterable], time_range: Optional[tuple],
-                 return_numpy:bool) -> Union[list, np.ndarray]:
+                 return_numpy:bool, progress_step=5000) -> Union[list, np.ndarray]:
     """
     Processes spectra in a MassSpectraAnalysis styled HDF5 file with an arbitrary analysis function
 
@@ -98,6 +98,8 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
         whole scan time range is processed
     :param return_numpy: If True a numpy array with the result data is returned, if False a generic python list
         with the result data is returned
+    :param progress_step: Number of processed spectra after which the current spectrum number is printed to the console
+        as progress indicator
     :return: Numpy array or list with result data
     """
     result = []
@@ -106,7 +108,7 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
         if identifiers is None:
             for spectrum_hdf in hdf5_data:
                 if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time <= time_range[1]):
-                    running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
+                    running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index, progress_step)
         else:
             for identifier in identifiers:
                 spectrum_hdf = hdf5_data[identifier]
@@ -114,7 +116,7 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
                     raise ValueError('Identifier not found (Unexpected identifier scheme)')
 
                 if (time_range is None) or (time_range[0] <= spectrum_hdf.scan_time <= time_range[1]):
-                    running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index)
+                    running_index = __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index, progress_step)
 
     if return_numpy:
         return np.array(result)
@@ -122,7 +124,7 @@ def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
         return result
 
 
-def __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index):
+def __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_index, progress_step):
     result.append(
         analysis_fct(
             spectrum_hdf.mz,
@@ -131,7 +133,7 @@ def __process_single_spectrum_hdf5(spectrum_hdf, result, analysis_fct, running_i
             spectrum_hdf.identifier)
     )
     running_index += 1
-    if running_index % 100 == 0:
+    if running_index % progress_step == 0:
         print(running_index)
 
     return running_index

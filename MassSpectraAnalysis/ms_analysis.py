@@ -138,13 +138,13 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
         ms_hdf5.process_hdf5(file_path,
                              identifiers=selected_spectra_ids,
                              time_range=None,
-                             analysis_fct=summation_fct_uniform_mz, return_numpy=False)
+                             analysis_fct=summation_fct_uniform_mz, return_numpy=False, progress_step=5000)
 
     else:
         ms_hdf5.process_hdf5(file_path,
                              identifiers=selected_spectra_ids,
                              time_range=None,
-                             analysis_fct=summation_fct_non_uniform_mz, return_numpy=False)
+                             analysis_fct=summation_fct_non_uniform_mz, return_numpy=False, progress_step=5000)
 
 
 
