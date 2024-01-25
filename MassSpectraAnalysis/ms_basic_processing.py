@@ -75,10 +75,20 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
     """
     Saves the content of an mzml file in a HDF5 file (in "MassSpectraAnalysis" format).
 
-    Valid compression schemes are: 'gzip‘, ‘lzf‘ or ``None``.
+    The HDF5 file can either have variable m/z vectors for every spectrum ('variable_mz' mode), which
+    potentially is a huge runtime and file size increase or a uniform m/z vector for the whole file can be
+    written ('uniform_mz') which is faster and produces smaller files.
+
+    Also, the datatypes for the m/z vector and the intensity vector can optionally be set (to optimize file storage
+    sizes)
+
+    The data can also be compressed in the HDF5 file, valid compression schemes are: 'gzip‘, ‘lzf‘ or ``None``.
 
     :param mzml_file_path: Path of the original MZML file
     :param hdf5_file_path: Path of the HDF5 to write the contents to
+    :param mz_dtype: Datatype for m/z value axis
+    :param intens_dype: Datatype for intensity axis
+    :param mode: Variable or uniform m/z mode, 'variable_mz' for variable m/z (Default) or 'uniform_mz'
     :param compression: Compression scheme identifier, if ``None`` no compression is used
     """
 
