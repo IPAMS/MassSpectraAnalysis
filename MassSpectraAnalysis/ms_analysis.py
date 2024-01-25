@@ -68,16 +68,30 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
     with ms_hdf5.Reader(file_path) as hdf5_file:
         uniform_file = hdf5_file.uniform_spectra_file
 
-    # FIXME: Warning is not generated, test summation
-    # TODO: Implement summation for uniform files
-    if uniform_file:
-        warnings.warn('Summation of uniform spectra data sets is as slow as irregular data sets')
-
     summed_mz = None
     summed_intens = None
 
+    def summation_fct_uniform_mz(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+
+        nonlocal summed_mz
+        nonlocal summed_intens
+
+        if summed_mz is None:
+            summed_mz = mz_vector
+            summed_intens = intens
+        else:
+            summed_intens += intens
+
     #@jit
-    def summation_fct(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+    def summation_fct_non_uniform_mz(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
+        # Basic Idea:
+        # iterate through spectra
+        # for new spectrum:
+        #   for every sample:
+        #       search m/z in old m/z vector
+        #       if difference smaller than tolerance:
+        #           add to m/z vector
+
 
         nonlocal summed_mz
         nonlocal summed_intens
@@ -120,21 +134,21 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None):
 
         return identifier
 
-    ms_hdf5.process_hdf5(file_path,
-                         identifiers=selected_spectra_ids,
-                         time_range=None,
-                         analysis_fct=summation_fct, return_numpy=False)
+    if uniform_file:
+        ms_hdf5.process_hdf5(file_path,
+                             identifiers=selected_spectra_ids,
+                             time_range=None,
+                             analysis_fct=summation_fct_uniform_mz, return_numpy=False)
+
+    else:
+        ms_hdf5.process_hdf5(file_path,
+                             identifiers=selected_spectra_ids,
+                             time_range=None,
+                             analysis_fct=summation_fct_non_uniform_mz, return_numpy=False)
+
+
 
     return {'mz': summed_mz, 'intens': summed_intens}
-
-        # iterate through spectra
-        # for new spectrum:
-        #   for every sample:
-        #       search m/z in old m/z vector
-        #       if difference smaller than tolerance:
-        #           add to m/z vector
-
-        # unique_mz = hdf5_file.union_mz()
 
 
 def buffer_func():
