@@ -235,6 +235,7 @@ def render_single_mass_spectrum_frames(file_path, result_basename, selected_spec
         ax.set_ylim(intens_lims)
         filename = result_basename+f'_{identifier:04d}.png'
         plt.savefig(filename, format='png', dpi=150)
+        plt.close(fig)
 
 
     ms_processing.process_file(file_path, __render_frame, identifiers=selected_spectra_ids)
