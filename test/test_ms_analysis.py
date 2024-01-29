@@ -148,3 +148,9 @@ class TestMSAnalysis(unittest.TestCase):
 			ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker,
 			                              selected_spectra_ids=range(100, 120),
 			                              time_range=(600, 700))
+
+
+	def test_mass_spectra_animation_frame_export(self):
+		frame_result_path = os.path.join(self.test_result_path,'test_animation_frames', 'frame_rendering_result')
+		ms_analysis.render_single_mass_spectrum_frames(self.hdf5_droplet_bruker, frame_result_path,
+		                                               selected_spectra_ids=(10, 20))

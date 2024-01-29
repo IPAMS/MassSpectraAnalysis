@@ -197,18 +197,46 @@ def plot_mass_spectrum(mass_spectrum, plot_mode='matplotlib', figsize=(10, 5), a
         plot)
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
     """
+    __plot_mass_spectrum(mass_spectrum['mz'], mass_spectrum['intens'], plot_mode, figsize, ax, normalized)
+
+
+def __plot_mass_spectrum(mz, intensity, plot_mode='matplotlib', figsize=(10, 5), ax=None, normalized=False):
+
     if normalized:
-        intens_normalized = mass_spectrum['intens'] / np.max(mass_spectrum['intens'])
+        intens_normalized = intensity / np.max(intensity)
     if plot_mode == 'matplotlib':
         if not ax:
-            fig, ax = plt.subplots(1,1, figsize=figsize)
+            fig, ax = plt.subplots(1, 1, figsize=figsize)
 
         if normalized:
-            ax.plot(mass_spectrum['mz'], intens_normalized)
+            ax.plot(mz, intens_normalized)
         else:
-            ax.plot(mass_spectrum['mz'], mass_spectrum['intens'])
+            ax.plot(mz, intensity)
         ax.set_xlabel('m/z')
         ax.set_ylabel('Intensity (arb. units)')
 
     else:
         raise ValueError('currently only matplotlib plotting is implemented')
+
+def render_single_mass_spectrum_frames(file_path, result_basename, selected_spectra_ids=None, time_range=None,
+                                       figsize=(10, 5), normalized=False, intens_lims=None, mz_lims=None):
+
+    plot_params={
+        'figsize': figsize,
+        'normalized': normalized,
+        'intens_lims': intens_lims,
+        'mz_lims': mz_lims
+    }
+    def __render_frame(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int,
+                       plt_params = plot_params):
+        print(mz_vector)
+        print(plt_params)
+        fig, ax = plt.subplots(figsize=figsize)
+        __plot_mass_spectrum(mz_vector, intens, ax=ax, figsize=figsize)
+        ax.set_xlim(mz_lims)
+        ax.set_ylim(intens_lims)
+        filename = result_basename+f'_{identifier:04d}.png'
+        plt.savefig(filename, format='png', dpi=150)
+
+
+    ms_processing.process_file(file_path, __render_frame, identifiers=selected_spectra_ids)

@@ -69,4 +69,3 @@ class TestMeasurementAnalysis(unittest.TestCase):
 
 		if 'use_plotly' in os.environ.keys():
 			analysis_experimental.plot_mass_spectrum(data_to_plot_2, mode='sum', plot_mode='plotly', normalized=True)
-
