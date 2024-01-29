@@ -229,8 +229,6 @@ def render_single_mass_spectrum_frames(file_path, result_basename, selected_spec
     }
     def __render_frame(mz_vector: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int,
                        plt_params = plot_params):
-        print(mz_vector)
-        print(plt_params)
         fig, ax = plt.subplots(figsize=figsize)
         __plot_mass_spectrum(mz_vector, intens, ax=ax, figsize=figsize)
         ax.set_xlim(mz_lims)
