@@ -233,7 +233,7 @@ def render_single_mass_spectrum_frames(file_path, result_basename, selected_spec
         __plot_mass_spectrum(mz_vector, intens, ax=ax, figsize=figsize)
         ax.set_xlim(mz_lims)
         ax.set_ylim(intens_lims)
-        filename = result_basename+f'_{identifier:04d}.png'
+        filename = result_basename+f'_{identifier:05d}.png'
         plt.savefig(filename, format='png', dpi=150)
         plt.close(fig)
 
