@@ -121,11 +121,11 @@ def filter_chromatogram(chromatogram: np.ndarray,
 
 def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total Intensity', labels=None,
                    indices=None, time_range=None, analysis_fct=spec_tools.spectrum_intensity_chromatogram,
-                   show_chromatogram=False, title=None) -> None:
+                   show_chromatogram=False, title=None):
 	"""
 	Plots a histogram of the samples in one or multiple chromatogram(s).
 
-	:param input_data: Chromatogram data to plot (as numpy array). Can be a single chromatogram / data file name
+	:param input_data: Chromatogram data to plot. Can be a single chromatogram / data file name
 		or a list / tuple of chromatograms / data file names. If data file names are provided, all samples in the
 		data file are considered
 	:param bins: (Optional) Bins of the histrogram (similar to hist function in matplotlib).
@@ -188,6 +188,8 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 		fig.suptitle(title)
 
 	fig.tight_layout()
+
+	return axs, fig
 
 
 def plot_chromatogram(input_data,
