@@ -25,8 +25,11 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.bruker_mzml_combined = os.path.join(test_input_base_path, 'Bruker_Combined_11162022_ACNH2O_PI10006.mzML')
 		# TODO: test uniform writing
 
-		cls.mzml_droplet_sciex = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
-		cls.mzml_droplet_sciex_gz = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
+		cls.sciex_histidin_MS = os.path.join(test_input_base_path, 'sciex', '20240507-Histidin001.mzML')
+		cls.sciex_03_001_MS = os.path.join(test_input_base_path, 'sciex', '03-001.mzML')
+		cls.sciex_droplets_1 = os.path.join(test_input_base_path, 'sciex', '2020_05_26_Troepfchen-RF_only_1.mzML')
+		#cls.mzml_droplet_sciex = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML")
+		#cls.mzml_droplet_sciex_gz = os.path.join(test_input_base_path, "Bruker_MSn_2020_05_26_Troepfchen-RF_only_1.mzML.gz")
 
 		cls.test_result_path = os.path.join('test', 'test_results')
 		cls.generated_hdf5_gzip_file_path = os.path.join('test', 'test_results', 'droplet_ms_gzip.h5')
@@ -111,6 +114,35 @@ class TestHDF5MSFiles(unittest.TestCase):
 
 			np_test.assert_array_equal(hdf5_data[19].intensity, mzml_test_spectrum.i)
 			np_test.assert_array_equal(hdf5_data[19].mz, mzml_test_spectrum.mz)
+
+	def test_hdf5_writing_from_sciex_mzml(self):
+
+		#index_regex = b'(?P<type>idRef=").* cycle=(?P<nativeID>[0-9]]*) .*">(?P<offset>[0-9]*)</offset>'
+		#id = "sample=1 period=1 cycle=144 experiment=1"
+		index_regex = b'id="sample=[0-9]* period=[0-9]* cycle=(?P<id>[0-9]*) experiment=[0-9]*"'
+		with pymzml.run.Reader(self.sciex_droplets_1, index_regex=index_regex, build_index_from_scratch=False) as mzml_data:
+			mzml_spectrum_count = mzml_data.get_spectrum_count()
+			mzml_test_spectrum = mzml_data[2]
+
+			print(mzml_spectrum_count)
+			print(mzml_test_spectrum.i)
+			#print(f'id: {mzml_test_spectrum.index}, type:{str(type(mzml_test_spectrum.index))}')
+
+
+		with pymzml.run.Reader(self.bruker_mzml_combined, build_index_from_scratch=True) as mzml_data:
+			mzml_spectrum_count = mzml_data.get_spectrum_count()
+			mzml_test_spectrum = mzml_data[20]
+
+			print(mzml_spectrum_count)
+			print(mzml_test_spectrum.i)
+
+		#with pymzml.run.Reader(self.sciex_droplets_1, build_index_from_scratch=True) as mzml_data:
+		#	mzml_spectrum_count = mzml_data.get_spectrum_count()
+			#mzml_test_spectrum = mzml_data[2]
+
+		#	print(mzml_spectrum_count)
+			#print(mzml_test_spectrum)
+
 
 		#sum_spectrum = ms.calculate_summed_mass_spectrum(hdf5_bruker_result_path)
 		#print(sum_spectrum)
