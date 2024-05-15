@@ -117,24 +117,20 @@ class TestHDF5MSFiles(unittest.TestCase):
 
 	def test_hdf5_writing_from_sciex_mzml(self):
 
-		#index_regex = b'(?P<type>idRef=").* cycle=(?P<nativeID>[0-9]]*) .*">(?P<offset>[0-9]*)</offset>'
-		#id = "sample=1 period=1 cycle=144 experiment=1"
-		index_regex = b'id="sample=[0-9]* period=[0-9]* cycle=(?P<id>[0-9]*) experiment=[0-9]*"'
-		with pymzml.run.Reader(self.sciex_droplets_1, index_regex=index_regex, build_index_from_scratch=False) as mzml_data:
-			mzml_spectrum_count = mzml_data.get_spectrum_count()
-			mzml_test_spectrum = mzml_data[2]
 
-			print(mzml_spectrum_count)
-			print(mzml_test_spectrum.i)
+		id = "sample=19 period=1 cycle=61 experiment=1"
+		index_regex = b'sample=[0-9]* period=[0-9]* cycle=(?P<id>[0-9]*) experiment=[0-9]*'
+		with pymzml.run.Reader(self.sciex_droplets_1, index_regex=index_regex, build_index_from_scratch=False) as mzml_data:
+			mzml_test_spectrum = mzml_data[2]
+			self.assertEqual(mzml_data.get_spectrum_count(), 61)
+			self.assertEqual(len(mzml_test_spectrum.i), 3048)
 			#print(f'id: {mzml_test_spectrum.index}, type:{str(type(mzml_test_spectrum.index))}')
 
 
 		with pymzml.run.Reader(self.bruker_mzml_combined, build_index_from_scratch=True) as mzml_data:
-			mzml_spectrum_count = mzml_data.get_spectrum_count()
 			mzml_test_spectrum = mzml_data[20]
-
-			print(mzml_spectrum_count)
-			print(mzml_test_spectrum.i)
+			self.assertEqual(mzml_data.get_spectrum_count(), 1155)
+			self.assertEqual(len(mzml_test_spectrum.i), 502)
 
 		#with pymzml.run.Reader(self.sciex_droplets_1, build_index_from_scratch=True) as mzml_data:
 		#	mzml_spectrum_count = mzml_data.get_spectrum_count()
