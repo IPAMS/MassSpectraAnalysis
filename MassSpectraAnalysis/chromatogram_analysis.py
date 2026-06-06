@@ -194,7 +194,7 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 
 def plot_chromatogram(input_data,
                       figsize=(10, 5), plot_mode='lin', intensity_label='Total Intensity', labels=None, title=None,
-                      indices=None, time_range=None) -> None:
+                      indices=None, time_range=None):
 	"""
 	Plots the samples in one or multiple chromatogram(s) as line plot.
 
@@ -240,3 +240,5 @@ def plot_chromatogram(input_data,
 
 	if title:
 		fig.suptitle(title)
+
+	return ax, fig
