@@ -115,8 +115,8 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
             spectrum_group.attrs['id'] = identifier
             hdf5_index += 1
 
-            spectrum_group.create_dataset('intensity', data=intens, compression=compression)
-            spectrum_group.create_dataset('mz', data=mz, compression=compression)
+            spectrum_group.create_dataset('intensity', data=intens, dtype=intens_dype, compression=compression)
+            spectrum_group.create_dataset('mz', data=mz, dtype=mz_dtype, compression=compression)
 
             return len(mz), scan_time
 
@@ -154,7 +154,7 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
         scan_times = [sp_md[1] for sp_md in spectra_meta_data]
 
         # write additional hdf5 parameter:
-        h5f.create_dataset('union_mz', data=union_mz)
+        h5f.create_dataset('union_mz', data=union_mz, dtype=mz_dtype)
         h5f.create_dataset("scan times", data=scan_times)
 
 
