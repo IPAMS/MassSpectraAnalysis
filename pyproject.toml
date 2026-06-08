@@ -1,0 +1,36 @@
+[build-system]
+requires = ["scikit-build-core>=0.5.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "MassSpectraAnalysis"
+version = "0.0.1"
+authors = [
+    { name = "Physical and Theoretical Chemistry, University of Wuppertal", email = "wissdorf@uni-wuppertal.de" }
+]
+description = "Analysis / Visualization of Mass Spectra"
+readme = "README.md"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "h5py>=3.6.0",
+    "matplotlib>=3.5.1",
+    "numpy>=1.24.1",
+    "pandas>=1.2.4",
+    "plotly>=5.9.0",
+    "pymzml",
+    "sortednp>=0.4.0",
+]
+
+[project.urls]
+Homepage = "http://team.ipams.uni-wuppertal.de/PTC/MassSpectraAnalysis"
+
+[tool.scikit-build]
+# Ensures the compiled extension is placed inside your Python package folder
+#wheel.expand-args = true
+wheel.packages = ["MassSpectraAnalysis"]
