@@ -26,5 +26,5 @@ class TestHDF5MSFiles(unittest.TestCase):
 		cls.hdf5_file_path = os.path.join(test_input_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
 
 	def test_chromatogram_histogram(self):
-		chroma_analysis.plot_histogram(self.hdf5_file_path, bins=100, show_chromatogram=True, time_range=(100, 300))
+		chroma_analysis.plot_histogram(self.hdf5_file_path, bins=100, show_chromatogram=True, time_range=(0, 2000))
 		plt.savefig(os.path.join(self.test_result_path, 'chromatogram_histogram_hdf5.pdf'))
