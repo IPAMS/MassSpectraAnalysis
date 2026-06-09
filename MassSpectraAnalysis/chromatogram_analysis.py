@@ -6,6 +6,9 @@ import MassSpectraAnalysis.ms_basic_processing as ms_proc
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import numpy as np
 import matplotlib.pyplot as plt
+import plotly.express as px
+import plotly.graph_objects as go
+import pandas as pd
 from typing import Union, Optional, Iterable, Tuple, Callable
 
 
@@ -193,7 +196,7 @@ def plot_histogram(input_data, bins=100, figsize=(10, 5), intensity_label='Total
 
 
 def plot_chromatogram(input_data,
-                      figsize=(10, 5), plot_mode='lin', intensity_label='Total Intensity', labels=None, title=None,
+                      figsize=(10, 5), plot_mode='lin', plot_backend='matplotlib', intensity_label='Total Intensity', labels=None, title=None,
                       indices=None, time_range=None):
 	"""
 	Plots the samples in one or multiple chromatogram(s) as line plot.
@@ -203,6 +206,7 @@ def plot_chromatogram(input_data,
 		data file are considered
 	:param figsize: (Optional) Size of the figure, given as (with, height) tuple
 	:param plot_mode: (Optional): 'lin' for linear intensity axis, 'log' for logarithmic intensity axis
+	:param plot_backend: (Optional) Plotting backend to use. Options are: 'matplotlib' and 'plotly'
 	:param intensity_label: (Optiona) Label for the intensity axis
 	:param labels: (Optional) Tuple of labels of the individual data sets for the plot legend
 	:param title: (Optional) Title of the plot
@@ -213,6 +217,15 @@ def plot_chromatogram(input_data,
 	if type(input_data) is not list:
 		input_data = [input_data]
 
+	if plot_backend == 'plotly':
+		return _plot_chromatgram_plotly(input_data, figsize, plot_mode, intensity_label, labels, title, indices, time_range)
+	elif plot_backend == 'matplotlib':
+		return _plot_chromatgram_matplotlib(input_data, figsize, plot_mode, intensity_label, labels, title, indices, time_range)
+	else:
+		raise ValueError('Illegal plot backend, only matplotlib and plotly are supported')
+
+
+def _plot_chromatgram_matplotlib(input_data, figsize, plot_mode, intensity_label, labels, title, indices, time_range):
 	fig, ax = plt.subplots(1, 1, figsize=figsize)
 
 	if plot_mode == 'lin':
@@ -220,7 +233,7 @@ def plot_chromatogram(input_data,
 	elif plot_mode == 'log':
 		plot_fct = ax.semilogy
 	else:
-		raise ValueError('Illegal plot plot_mode, only lin and log are supported')
+		raise ValueError('Illegal plot plot_backend, only lin and log are supported')
 
 	for i, dat in enumerate(input_data):
 		chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
@@ -242,3 +255,29 @@ def plot_chromatogram(input_data,
 		fig.suptitle(title)
 
 	return ax, fig
+
+def _plot_chromatgram_plotly(input_data, figsize, plot_mode, intensity_label, labels, title, indices, time_range):
+	chroma_plot = go.Figure(
+		layout={"xaxis": {"title": "Sample Time"}, "yaxis": {"title": intensity_label}, "title": title,
+		        'width': figsize[0]*100, 'height': figsize[1]*100}
+	)
+
+	#if plot_backend == 'lin':
+	#	plot_fct = ax.plot
+	#elif plot_backend == 'log':
+	#	plot_fct = ax.semilogy
+	#else:
+	#	raise ValueError('Illegal plot plot_backend, only lin and log are supported')
+
+	for i, dat in enumerate(input_data):
+		chromatogram = filter_chromatogram(dat, indices=indices, time_range=time_range)
+
+		df = pd.DataFrame({'time':chromatogram[:,0], 'intensity':chromatogram[:,1]})
+
+		if labels:
+			label = labels[i]
+		else:
+			label = f'Chromatogram {i}'
+		chroma_plot.add_trace(go.Scatter(x=df['time'], y=df['intensity'], name=label))
+
+	return chroma_plot

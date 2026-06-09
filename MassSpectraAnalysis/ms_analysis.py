@@ -241,25 +241,25 @@ def buffer_func():
     return {'mz': unique_mz, 'intens': summed_intensities}
 
 
-def plot_mass_spectrum(mass_spectrum, plot_mode='matplotlib', figsize=(10, 5), ax=None, normalized=False):
+def plot_mass_spectrum(mass_spectrum, plot_backend='matplotlib', figsize=(10, 5), ax=None, normalized=False):
     """
     Plots a mass spectrum, given as dictionary of the form {'mz': m/z vector, 'intens': intensity vector}
 
     :param mass_spectrum: Mass spectrum to plot (dict)
-    :param plot_mode: (Optional )Plotting backend / plot type to use (str), currently only 'matplotlib' is supported
+    :param plot_backend: (Optional )Plotting backend / plot type to use (str), currently only 'matplotlib' is supported
     :param figsize: (Optional) Figure size, given as (width, height )tuple
     :param ax: (Optional) A matplotlib axis object to plot into (used to allow overlaying multiple mass spectra in one
         plot)
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
     """
-    __plot_mass_spectrum(mass_spectrum['mz'], mass_spectrum['intens'], plot_mode, figsize, ax, normalized)
+    __plot_mass_spectrum(mass_spectrum['mz'], mass_spectrum['intens'], plot_backend, figsize, ax, normalized)
 
 
-def __plot_mass_spectrum(mz, intensity, plot_mode='matplotlib', figsize=(10, 5), ax=None, normalized=False):
+def __plot_mass_spectrum(mz, intensity, plot_backend='matplotlib', figsize=(10, 5), ax=None, normalized=False):
 
     if normalized:
         intens_normalized = intensity / np.max(intensity)
-    if plot_mode == 'matplotlib':
+    if plot_backend == 'matplotlib':
         if not ax:
             fig, ax = plt.subplots(1, 1, figsize=figsize)
 

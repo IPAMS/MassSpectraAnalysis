@@ -13,8 +13,10 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        mzml_base_path = os.path.join('test', 'test_data_files')
-        cls.mzml_droplet = os.path.join(mzml_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML.gz')
+        file_base_path = os.path.join('test', 'test_data_files')
+        cls.mzml_droplet = os.path.join(file_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.mzML.gz')
+        cls.hdf5_bruker = os.path.join(file_base_path, 'Bruker_MSn_uniform_11092022_ACNH2O_5050_PI10001.h5')
+        cls.hdf5_sciex = os.path.join(file_base_path, 'sciex', "RF_only_mode_CE_5.h5")
         cls.test_result_path = os.path.join('test', 'test_results')
 
     def test_chromatogram_filtering(self):
@@ -74,20 +76,20 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
 
         chroma_analysis.plot_histogram(self.mzml_droplet,
                                        title='Full Histogram from MZML')
-        plt.savefig('test/test_results/full_histogram_mzml.pdf')
+        plt.savefig(os.path.join(self.test_result_path,  'full_histogram_mzml.pdf'))
 
     def test_full_intensity_histogram_from_mzml(self):
 
         chroma_analysis.plot_histogram(self.mzml_droplet,
                                        show_chromatogram=True,
                                        title='Full Histogram from MZML with chromatography plot')
-        plt.savefig('test/test_results/full_histogram_mzml_with_chromatography.pdf')
+        plt.savefig(os.path.join(self.test_result_path, 'full_histogram_mzml_with_chromatography.pdf'))
 
     def test_time_filtered_intensity_histogram_from_mzml(self):
 
         chroma_analysis.plot_histogram(self.mzml_droplet, time_range=(100, 200),
                                        title='Time Range Filtered from MZML')
-        plt.savefig('test/test_results/histogram_mzml_time_range_filtered.pdf')
+        plt.savefig(os.path.join(self.test_result_path, 'histogram_mzml_time_range_filtered.pdf'))
 
     def test_simple_intensity_histogram_from_chromatogram(self):
 
@@ -95,7 +97,7 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
                                                   analysis_fct=spec_tools.spectrum_intensity_chromatogram)
         chroma_analysis.plot_histogram(chromatogram,
                                        title='Full Histogram from Chromatogram')
-        plt.savefig('test/test_results/full_histogram_chromatogram.pdf')
+        plt.savefig(os.path.join(self.test_result_path, 'full_histogram_chromatogram.pdf'))
 
     def test_time_filtered_intensity_histogram_from_chromatogram(self):
 
@@ -104,7 +106,7 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
         chroma_analysis.plot_histogram(chromatogram, time_range=(100, 200),
                                        show_chromatogram=True,
                                        title='Time Filtered Histogram from Chromatogram')
-        plt.savefig('test/test_results/histogram_chromatogram_time_range_filtered.pdf')
+        plt.savefig(os.path.join(self.test_result_path, 'histogram_chromatogram_time_range_filtered.pdf'))
 
     def test_index_filtered_intensity_histogram_from_chromatogram(self):
 
@@ -113,8 +115,18 @@ class TestTICChromatogramAnalysis(unittest.TestCase):
         chroma_analysis.plot_histogram(chromatogram, indices=(10, 20, 30, 40),
                                        show_chromatogram=True,
                                        title='Index Filtered Histogram from Chromatogram')
-        plt.savefig('test/test_results/histogram_chromatogram_index_filtered.pdf')
+        plt.savefig(os.path.join(self.test_result_path, 'histogram_chromatogram_index_filtered.pdf'))
 
+    def test_tic_chromatogram_plot(self):
+        tic_chromatogram_sciex = chroma_analysis.chromatogram_tic(self.hdf5_sciex)
+        tic_chromatogram_bruker = chroma_analysis.chromatogram_tic(self.hdf5_bruker)
+        ax, fig = chroma_analysis.plot_chromatogram( tic_chromatogram_sciex, title='TIC Chromatogram', plot_backend='matplotlib')
+        fig.savefig(os.path.join(self.test_result_path, 'tic_chromatogram.pdf'))
+
+        plot = chroma_analysis.plot_chromatogram([tic_chromatogram_sciex, tic_chromatogram_bruker],
+                                                 labels=['Sciex', 'Bruker'],
+                                                 title='TIC Chromatogram', plot_backend='plotly')
+        plot.show()
 
 
 class TestEICChromatogramAnalysis(unittest.TestCase):
