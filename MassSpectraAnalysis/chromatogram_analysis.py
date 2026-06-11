@@ -6,7 +6,6 @@ import MassSpectraAnalysis.ms_basic_processing as ms_proc
 import MassSpectraAnalysis.spectrum_tools as spec_tools
 import numpy as np
 import matplotlib.pyplot as plt
-import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
 from typing import Union, Optional, Iterable, Tuple, Callable

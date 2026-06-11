@@ -8,12 +8,14 @@ import MassSpectraAnalysis.hdf5 as ms_hdf5
 import MassSpectraAnalysis.performance_native as performance_native
 import numpy as np
 import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import pandas as pd
 import warnings
 #from numba import jit, njit
 
 
 def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
-                      ax=None, figsize=(10, 5), normalized=False):
+                      ax=None, plot_backend='matplotlib', figsize=(10, 5), normalized=False):
     """
     Calculates and plots a summed mass spectrum
 
@@ -24,6 +26,7 @@ def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
         to select spectrum ids with selected_spectra_ids and use time_range simultaneously
     :param ax: (Optional) A matplotlib axis object to plot into (used to allow overlaying multiple mass spectra in one
         plot)
+    :param plot_backend: (Optional )Plotting backend / plot type to use (str), current options are 'matplotlib' and 'plotly'
     :param figsize: (Optional) Figure size, given as (width, height )tuple
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
     :param vendor: Dataprovider / Vendor format, can be 'Bruker' or 'Sciex'
@@ -50,7 +53,7 @@ def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
     if summed_mass_spectrum['intens'] is None:
         raise ValueError("Summed mass spectrum is empty")
 
-    plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized)
+    return plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized, plot_backend=plot_backend)
 
 
 def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, summation_method='native'):
@@ -138,7 +141,7 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, summati
 
         comb_vector = np.vstack([mz_vector, intens])
 
-        def process_spectrum_element_fct(spectrum_element, epsilon=1.0e-4):
+        def process_spectrum_element_fct(spectrum_element, epsilon=1.0e-5):
             nonlocal union_mz
             nonlocal summed_intens
 
@@ -248,11 +251,11 @@ def plot_mass_spectrum(mass_spectrum, plot_backend='matplotlib', figsize=(10, 5)
     :param mass_spectrum: Mass spectrum to plot (dict)
     :param plot_backend: (Optional )Plotting backend / plot type to use (str), currently only 'matplotlib' is supported
     :param figsize: (Optional) Figure size, given as (width, height )tuple
-    :param ax: (Optional) A matplotlib axis object to plot into (used to allow overlaying multiple mass spectra in one
+    :param ax: (Optional) A matplotlib axis object or plotly figure to plot into (used to allow overlaying multiple mass spectra in one
         plot)
     :param normalized: If True, the intensity axis is normalized to the highest intensity in the spectrum
     """
-    __plot_mass_spectrum(mass_spectrum['mz'], mass_spectrum['intens'], plot_backend, figsize, ax, normalized)
+    return __plot_mass_spectrum(mass_spectrum['mz'], mass_spectrum['intens'], plot_backend, figsize, ax, normalized)
 
 
 def __plot_mass_spectrum(mz, intensity, plot_backend='matplotlib', figsize=(10, 5), ax=None, normalized=False):
@@ -269,6 +272,21 @@ def __plot_mass_spectrum(mz, intensity, plot_backend='matplotlib', figsize=(10, 
             ax.plot(mz, intensity)
         ax.set_xlabel('m/z')
         ax.set_ylabel('Intensity (arb. units)')
+        return ax
+
+    elif plot_backend == 'plotly':
+        if not ax:
+            ax = go.Figure(
+                layout={"xaxis": {"title": "m/z"}, "yaxis": {"title": "Intensity (arb. units)"}, 'width': figsize[0] * 100, 'height': figsize[1] * 100}
+            )
+
+        if normalized:
+            df = pd.DataFrame({'mz': mz, 'intensity': intens_normalized})
+        else:
+            df = pd.DataFrame({'mz': mz, 'intensity': intensity})
+
+        ax.add_trace(go.Scatter(x=df['mz'], y=df['intensity']))
+        return ax
 
     else:
         raise ValueError('currently only matplotlib plotting is implemented')
