@@ -53,7 +53,9 @@ def sum_mass_spectrum(file_path, selected_spectra_ids=None, time_range=None,
     if summed_mass_spectrum['intens'] is None:
         raise ValueError("Summed mass spectrum is empty")
 
-    return plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized, plot_backend=plot_backend)
+    return [
+        plot_mass_spectrum(summed_mass_spectrum, figsize=figsize, ax=ax, normalized=normalized, plot_backend=plot_backend),
+        summed_mass_spectrum ]
 
 
 def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, summation_method='native'):

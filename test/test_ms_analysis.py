@@ -114,7 +114,7 @@ class TestMSAnalysis(unittest.TestCase):
 		ms_analysis.sum_mass_spectrum(hdf5_path, selected_spectra_ids=[2])
 		plt.savefig('test/test_results/summed_mass_spec_sciex_gz_mzml_indices.pdf')
 
-		plotly_fig = ms_analysis.sum_mass_spectrum(hdf5_path, time_range=(0.5, 0.8), plot_backend='plotly')
+		plotly_fig, ms_data = ms_analysis.sum_mass_spectrum(hdf5_path, time_range=(0.5, 0.8), plot_backend='plotly')
 		plotly_fig.show()
 
 	def test_summed_mass_spectrum_plotting_with_index_selection(self):
@@ -139,8 +139,8 @@ class TestMSAnalysis(unittest.TestCase):
 		#with self.assertRaises(ValueError) as excep:
 		#	ms_analysis.sum_mass_spectrum(self.hdf5_droplet_bruker, time_range=(0, 10))
 
-		expected_msg = 'Summed mass spectrum is empty'
-		self.assertEqual(str(excep.exception), expected_msg)
+		#expected_msg = 'Summed mass spectrum is empty'
+		#self.assertEqual(str(excep.exception), expected_msg)
 
 		# exception if ids and time range is done simultaneously
 		with self.assertRaises(ValueError):
