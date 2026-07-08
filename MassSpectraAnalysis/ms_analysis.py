@@ -95,7 +95,7 @@ def calculate_summed_mass_spectrum(file_path, selected_spectra_ids=None, summati
 
         nonlocal union_mz
         nonlocal summed_intens
-        performance_native.process_arrays(union_mz, summed_intens, mz_vector, intens)
+        performance_native.sum_spectrum_into_uniform_spectrum(union_mz, summed_intens, mz_vector, intens)
 
         return identifier
 

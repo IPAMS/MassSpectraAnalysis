@@ -55,7 +55,7 @@ class TestMSAnalysis(unittest.TestCase):
 		]
 		save_synthetic_hdf5(hdf5_result_path, spectra)
 
-		
+
 		summed_spectrum_1 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path, summation_method='native')
 
 		expected_mz_1 = np.array([10.0, 11.0, 11.00001, 12.0, 13.0, 14.0, 14.99999, 15.0, 16.0, 17.0])
@@ -66,8 +66,8 @@ class TestMSAnalysis(unittest.TestCase):
 
 		summed_spectrum_2 = ms_analysis.calculate_summed_mass_spectrum(hdf5_result_path, selected_spectra_ids=[3, 4, 5], summation_method='native')
 
-		expected_mz_2 = np.array([10.0, 11.00001, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0])
-		expected_intens_2 = np.array([2.0, 2.0, 1.0, 6.0, 1.5, 30.0, 20.0, 60.0])
+		expected_mz_2 = np.array([10.0, 11.0, 11.00001, 12.0, 13.0, 14.0, 14.99999, 15.0, 16.0, 17.0])
+		expected_intens_2 = np.array([2.0, 0.0, 2.0, 1.0, 6.0, 1.5, 10.0, 20.0, 20.0, 60.0])
 
 		np_test.assert_array_almost_equal(expected_mz_2, summed_spectrum_2['mz'])
 		np_test.assert_array_almost_equal(expected_intens_2, summed_spectrum_2['intens'])

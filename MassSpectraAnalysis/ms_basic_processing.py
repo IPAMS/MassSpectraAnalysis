@@ -118,6 +118,9 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
             spectrum_group.create_dataset('intensity', data=intens, dtype=intens_dype, compression=compression)
             spectrum_group.create_dataset('mz', data=mz, dtype=mz_dtype, compression=compression)
 
+            if scan_time is None:
+                scan_time = 0.0
+
             return len(mz), scan_time
 
         def transform_fct_uniform_mz(mz: np.ndarray, intens: np.ndarray, scan_time: float, identifier: int) -> tuple:
@@ -140,6 +143,9 @@ def save_spectra_hdf5(mzml_file_path: str, hdf5_file_path: str,
             hdf5_index += 1
 
             spectrum_group.create_dataset('intensity', data=intens, compression=compression, dtype=intens_dype)
+
+            if scan_time is None:
+                scan_time = 0.0
 
             return len(mz), scan_time
 

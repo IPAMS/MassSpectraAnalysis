@@ -5,11 +5,17 @@
 
 namespace py = pybind11;
 
-int add(int i, int j) {
-    return i + 4*j;
-}
+/**
+* Sum a spectrum with gaps along the m/z vector into a pre existing spectrum with uniform m/z vector
+* @param uniform_mz The uniform m/z vector
+* @param summed_intens The intensity values of the "full" spectrum with uniform m/z vector
+* @param spectrum_mz The m/z vector of the spectrum to be summed
+* @param spectrum_intens The intensity values of the spectrum to be summed
+*
+* @return nothing (the uniform intensity data is changed in place)
+*/
 
-void process_arrays(
+void sum_spectrum_into_uniform_spectrum(
 	py::array_t<double, py::array::c_style> uniform_mz,
 	py::array_t<double, py::array::c_style> summed_intens,
     py::array_t<double, py::array::c_style> spectrum_mz,
@@ -56,6 +62,5 @@ void process_arrays(
 // The module name here must match the library name in CMake
 PYBIND11_MODULE(performance_native, m) {
     m.doc() = "Native module for high performance calculations";
-    m.def("process_arrays", &process_arrays, "Processes two NumPy arrays and returns values into first passed arrays");
-    m.def("add", &add, "A function that adds two numbers in a weird way (demonstration)");
+    m.def("sum_spectrum_into_uniform_spectrum", &sum_spectrum_into_uniform_spectrum, "Sum a spectrum with gaps along the m/z vector into a pre existing spectrum with uniform m/z vector");
 }

@@ -12,4 +12,3 @@ from .spectrum_tools import *
 from .mzml import *
 from .performance_native import *
 
-#__all__ = ["my_cpp_function"]
