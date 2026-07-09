@@ -79,7 +79,7 @@ def hdf5_file_structure(file_path: str):
         uniform_file = hdf5_data.uniform_spectra_file
         union_mz = hdf5_data.union_mz()
 
-    return {'uniform_file': uniform_file, 'union_mz':union_mz}
+    return {'uniform_file': uniform_file, 'union_mz':union_mz, 'spectrum_count': hdf5_data.get_spectrum_count()}
 
 
 def process_hdf5(hdf5_file_path: str, analysis_fct: Callable,
